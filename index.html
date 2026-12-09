@@ -2251,6 +2251,36 @@
             color: #ccc;
         }
 
+        .current-sid.masked-link-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .current-sid.masked-link-box .masked-link-text {
+            flex: 1;
+            min-width: 0;
+            word-break: break-all;
+        }
+
+        .mask-toggle-btn {
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            padding: 2px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: color 0.15s ease;
+        }
+
+        .mask-toggle-btn:hover {
+            color: #ccc;
+        }
+
         /* Widescreen Multi-Column Side-by-Side Grid (IDE Colors) */
         .pasa-pasi-grid-layout {
             display: grid;
@@ -3806,7 +3836,7 @@
                     <div class="settings-section" style="margin-bottom:0; height: 100%;">
                         <h3>Links Prefix</h3>
                         <label>Current Links Prefix</label>
-                        <div class="current-sid" id="settingsLinksPrefixDisplay">—</div>
+                        <div class="current-sid masked-link-box" id="settingsLinksPrefixDisplay"><span class="masked-link-text">—</span></div>
                         <label>Set New Links Prefix</label>
                         <div class="pasa-pasi-row">
                             <input id="settingsLinksPrefixInput" type="text" placeholder='e.g., "https://example.com/lz"'
@@ -3819,7 +3849,7 @@
                     <div class="settings-section" style="margin-bottom:0; height: 100%;">
                         <h3>Setup Link</h3>
                         <label>Current Setup Link</label>
-                        <div class="current-sid" id="settingsSetupLinkDisplay">—</div>
+                        <div class="current-sid masked-link-box" id="settingsSetupLinkDisplay"><span class="masked-link-text">—</span></div>
                         <label>Set New Setup Link</label>
                         <div class="pasa-pasi-row">
                             <input id="settingsSetupLinkInput" type="text" placeholder='e.g., "https://example.com/setup.exe"' style="margin-bottom:0;flex:1">
@@ -4243,12 +4273,51 @@ token = <span class="c-fun">input</span>(<span class="c-str">"Provide License Ke
             document.getElementById('sub-' + name).classList.add('active');
         }
 
+        function renderMaskedLink(el) {
+            var raw = el.dataset.raw || '';
+            var revealed = el.dataset.revealed === 'true';
+            el.innerHTML = '';
+
+            var span = document.createElement('span');
+            span.className = 'masked-link-text';
+            if (!raw) {
+                span.textContent = 'Not Set';
+                el.appendChild(span);
+                return;
+            }
+
+            span.textContent = revealed ? raw : '*'.repeat(Math.min(raw.length, 36));
+            el.appendChild(span);
+
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mask-toggle-btn';
+            btn.title = revealed ? 'Hide' : 'Show';
+            btn.setAttribute('aria-label', revealed ? 'Hide link' : 'Show link');
+            btn.innerHTML = revealed
+                ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+                : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+            btn.onclick = function () {
+                el.dataset.revealed = revealed ? 'false' : 'true';
+                renderMaskedLink(el);
+            };
+            el.appendChild(btn);
+        }
+
+        function setMaskedLinkDisplay(elId, value) {
+            var el = document.getElementById(elId);
+            if (!el) return;
+            el.dataset.raw = value || '';
+            el.dataset.revealed = 'false';
+            renderMaskedLink(el);
+        }
+
         function fetchVersion() {
             jsonp('getVersion', '', function (r) {
                 if (r.success) {
                     document.getElementById('settingsVersionDisplay').textContent = r.version || 'Not Set';
-                    document.getElementById('settingsLinksPrefixDisplay').textContent = r.linksPrefix || 'Not Set';
-                    document.getElementById('settingsSetupLinkDisplay').textContent = r.setupLink || 'Not Set';
+                    setMaskedLinkDisplay('settingsLinksPrefixDisplay', r.linksPrefix);
+                    setMaskedLinkDisplay('settingsSetupLinkDisplay', r.setupLink);
                     if (!r.version || r.version.trim() === '') {
                         toast('Please configure your App Version first!', 'error');
                         setTimeout(function () {
@@ -4277,8 +4346,8 @@ token = <span class="c-fun">input</span>(<span class="c-str">"Provide License Ke
             if (!v) { toast('Links prefix cannot be empty.', 'error'); return; }
             jsonp('setLinksPrefix', 'linksPrefix=' + encodeURIComponent(v), function (r) {
                 if (r.success) {
-                    toast('Links Prefix updated: ' + r.linksPrefix, 'success');
-                    document.getElementById('settingsLinksPrefixDisplay').textContent = r.linksPrefix;
+                    toast('Links Prefix updated successfully.', 'success');
+                    setMaskedLinkDisplay('settingsLinksPrefixDisplay', r.linksPrefix);
                     document.getElementById('settingsLinksPrefixInput').value = '';
                 }
             });
@@ -4290,7 +4359,7 @@ token = <span class="c-fun">input</span>(<span class="c-str">"Provide License Ke
             jsonp('setSetupLink', 'setupLink=' + encodeURIComponent(v), function (r) {
                 if (r.success) {
                     toast('Setup Link updated successfully.', 'success');
-                    document.getElementById('settingsSetupLinkDisplay').textContent = r.setupLink || 'Not Set';
+                    setMaskedLinkDisplay('settingsSetupLinkDisplay', r.setupLink);
                     document.getElementById('settingsSetupLinkInput').value = '';
                 }
             });
