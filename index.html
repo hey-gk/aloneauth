@@ -4280,43 +4280,10 @@ token = <span class="c-fun">input</span>(<span class="c-str">"Provide License Ke
             document.getElementById('sub-' + name).classList.add('active');
         }
 
-        function renderMaskedLink(el) {
-            var raw = el.dataset.raw || '';
-            var revealed = el.dataset.revealed === 'true';
-            el.innerHTML = '';
-
-            var span = document.createElement('span');
-            span.className = 'masked-link-text';
-            if (!raw) {
-                span.textContent = 'Not Set';
-                el.appendChild(span);
-                return;
-            }
-
-            span.textContent = revealed ? raw : '*'.repeat(Math.min(raw.length, 36));
-            el.appendChild(span);
-
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'mask-toggle-btn';
-            btn.title = revealed ? 'Hide' : 'Show';
-            btn.setAttribute('aria-label', revealed ? 'Hide link' : 'Show link');
-            btn.innerHTML = revealed
-                ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
-                : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
-            btn.onclick = function () {
-                el.dataset.revealed = revealed ? 'false' : 'true';
-                renderMaskedLink(el);
-            };
-            el.appendChild(btn);
-        }
-
         function setMaskedLinkDisplay(elId, value) {
             var el = document.getElementById(elId);
             if (!el) return;
-            el.dataset.raw = value || '';
-            el.dataset.revealed = 'false';
-            renderMaskedLink(el);
+            el.textContent = value ? '*'.repeat(Math.min(value.length, 36)) : 'Not Set';
         }
 
         function fetchVersion() {
@@ -4987,4 +4954,3 @@ def register_key(sheet_id, license_key):
 </body>
 
 </html>
-
