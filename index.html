@@ -4202,14 +4202,21 @@ token = <span class="c-fun">input</span>(<span class="c-str">"Provide License Ke
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
+        function maskSheetId(sid) {
+            if (!sid) return '';
+            if (sid.length <= 4) return '****';
+            if (sid.length <= 10) return sid.slice(0, 2) + '****' + sid.slice(-2);
+            return sid.slice(0, 6) + '************' + sid.slice(-6);
+        }
+
         function showPage(id) {
             document.querySelectorAll('.page, .page-scroll, #app').forEach(function (el) { el.classList.remove('show') });
             var el = document.getElementById(id);
             if (el) el.classList.add('show');
             if (id === 'app') {
-                document.getElementById('sidDisplay').textContent = SID || 'No Sheet Configured';
-                document.getElementById('settingsSidDisplay').textContent = SID || 'Awaiting link.';
-                document.getElementById('settingsSidInput').value = SID || '';
+                document.getElementById('sidDisplay').textContent = SID ? maskSheetId(SID) : 'No Sheet Configured';
+                document.getElementById('settingsSidDisplay').textContent = SID ? maskSheetId(SID) : 'Awaiting link.';
+                document.getElementById('settingsSidInput').value = '';
                 if (SID) {
                     document.getElementById('noSidMsg').style.display = 'none';
                     document.querySelector('#tab-dashboard table').style.display = '';
@@ -4386,7 +4393,7 @@ token = <span class="c-fun">input</span>(<span class="c-str">"Provide License Ke
                 h += '<div style="width:34px; height:34px; border-radius:10px; background:rgba(140,255,140,0.08); border:1px solid rgba(140,255,140,0.15); display:flex; justify-content:center; align-items:center; color:#8f8; box-shadow:inset 0 0 10px rgba(140,255,140,0.1); flex-shrink:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg></div>';
                 h += '<div>';
                 h += '<div style="font-size:10px; color:#888; text-transform:uppercase; letter-spacing:1.5px; margin-bottom:4px; font-weight:700;">Connection Target</div>';
-                h += '<div style="font-family:\'Fira Code\', monospace; font-size:13px; color:#eee; letter-spacing:0.5px;">' + RECENT_SIDS[i] + '</div>';
+                h += '<div style="font-family:\'Fira Code\', monospace; font-size:13px; color:#eee; letter-spacing:0.5px;">' + maskSheetId(RECENT_SIDS[i]) + '</div>';
                 h += '</div>';
                 h += '</div>';
 
