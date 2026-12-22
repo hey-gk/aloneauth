@@ -687,6 +687,7 @@
                         <button class="btn btn-ghost" style="height:30px;padding:0 10px;font-size:12px;color:#67e8f9;border-color:rgba(103,232,249,0.28);" onclick="doBulkOp('freeze')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>Freeze</button>
                         <button class="btn btn-ghost" style="height:30px;padding:0 10px;font-size:12px;" onclick="doBulkOp('unfreeze')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/></svg>Unfreeze</button>
                         <button class="btn btn-ghost" style="height:30px;padding:0 10px;font-size:12px;color:var(--red);border-color:rgba(255,107,107,0.28);" onclick="doBulkOp('ban')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>Ban</button>
+                        <button class="btn btn-ghost" style="height:30px;padding:0 10px;font-size:12px;" onclick="openExportModal('selected')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button>
                         <button class="btn btn-cancel" style="height:30px;padding:0 10px;font-size:12px;" onclick="doBulkOp('delete')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button>
                         <button class="plain" style="padding:4px 8px;color:#999;" onclick="clearRowSelection()" title="Clear selection">✕</button>
                     </div>
@@ -798,6 +799,21 @@
                         <div class="pasa-pasi-row">
                             <input id="settingsSetupLinkInput" type="text" placeholder='e.g., "https://example.com/setup.exe"' style="flex:1">
                             <button class="btn btn-green" onclick="setSetupLink()">Update</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>Import &amp; Export Keys</h3>
+                        <p style="font-size:12px;color:#777;margin-bottom:14px">Backup all license keys from the active sheet as JSON, CSV, or TXT, or import keys in bulk.</p>
+                        <div class="pasa-pasi-row" style="gap:10px;">
+                            <button class="btn btn-pri" style="flex:1" onclick="openImportModal()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                Import Keys
+                            </button>
+                            <button class="btn btn-ghost" style="flex:1" onclick="openExportModal('all')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                Export All Keys
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -1140,6 +1156,107 @@ token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</sp
             <div class="btn-row pasa-pasi-row" style="margin-top:14px;">
                 <button class="btn btn-ghost" onclick="closeBulkExpiryModal()">Cancel</button>
                 <button class="btn btn-pri" id="bulkExpSaveBtn" onclick="applyBulkExpiry()">Apply Expiry</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXPORT LICENSES MODAL -->
+    <div class="modal-overlay" id="exportModal" onclick="if(event.target===this)closeExportModal()">
+        <div class="modal" style="width:min(540px,94vw);max-height:90vh;display:flex;flex-direction:column;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+                <div class="m-icon" style="margin:0;width:38px;height:38px;color:var(--blue);border-color:rgba(100,181,246,0.3);background:rgba(100,181,246,0.08);">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </div>
+                <div>
+                    <h3 style="margin:0;">Export Licenses</h3>
+                    <p class="m-sub" style="margin:2px 0 0;" id="exportSubText">Download or copy your license keys.</p>
+                </div>
+            </div>
+
+            <label>Scope</label>
+            <div class="mode-switch" style="grid-template-columns:repeat(3,1fr);" id="exportScopeSwitch">
+                <button type="button" data-scope="all" class="on" onclick="setExportScope('all')">All (<span id="expCountAll">0</span>)</button>
+                <button type="button" data-scope="filtered" onclick="setExportScope('filtered')">Filtered (<span id="expCountFiltered">0</span>)</button>
+                <button type="button" data-scope="selected" onclick="setExportScope('selected')">Selected (<span id="expCountSelected">0</span>)</button>
+            </div>
+
+            <label>Format</label>
+            <div class="mode-switch" style="grid-template-columns:repeat(3,1fr);" id="exportFmtSwitch">
+                <button type="button" data-fmt="json" class="on" onclick="setExportFormat('json')">JSON (Full)</button>
+                <button type="button" data-fmt="csv" onclick="setExportFormat('csv')">CSV</button>
+                <button type="button" data-fmt="txt" onclick="setExportFormat('txt')">TXT (Keys Only)</button>
+            </div>
+
+            <label>Preview</label>
+            <textarea id="exportPreview" rows="8" readonly style="font-family:'Fira Code',monospace;font-size:11.5px;background:#0a0a0a;line-height:1.45;"></textarea>
+
+            <div class="btn-row pasa-pasi-row" style="margin-top:16px;">
+                <button class="btn btn-ghost" onclick="closeExportModal()">Close</button>
+                <button class="btn btn-ghost" onclick="copyExportData()">Copy</button>
+                <button class="btn btn-pri" onclick="downloadExportData()">Download File</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- IMPORT LICENSES MODAL -->
+    <div class="modal-overlay" id="importModal" onclick="if(event.target===this)closeImportModal()">
+        <div class="modal" style="width:min(540px,94vw);max-height:90vh;display:flex;flex-direction:column;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+                <div class="m-icon" style="margin:0;width:38px;height:38px;color:var(--green);border-color:rgba(105,240,174,0.3);background:rgba(105,240,174,0.08);">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <div>
+                    <h3 style="margin:0;">Import Licenses</h3>
+                    <p class="m-sub" style="margin:2px 0 0;">Upload a <code>.json</code>, <code>.csv</code>, or <code>.txt</code> file, or paste keys below.</p>
+                </div>
+            </div>
+
+            <div id="importDropZone" onclick="document.getElementById('importFileInput').click()" style="border:1.5px dashed #383838;border-radius:10px;padding:16px;text-align:center;cursor:pointer;background:#0b0b0b;transition:var(--trans);margin-bottom:8px;">
+                <input id="importFileInput" type="file" accept=".json,.csv,.txt,application/json,text/csv,text/plain" style="display:none;" onchange="handleImportFile(this.files[0])">
+                <div style="font-size:13px;color:#ddd;font-weight:500;">Click to choose file or drag &amp; drop</div>
+                <div id="importFileName" style="font-size:11.5px;color:#777;margin-top:4px;">Supports JSON (Alone Auth export), CSV, or plain TXT</div>
+            </div>
+
+            <label>Or Paste Keys / JSON / CSV</label>
+            <textarea id="importRawInput" rows="5" placeholder="ALONE-KEY001&#10;ALONE-KEY002&#10;or paste exported JSON / CSV..." style="font-family:'Fira Code',monospace;font-size:11.5px;background:#0a0a0a;" oninput="updateImportPreview()"></textarea>
+            <div id="importStatsBar" style="font-size:12px;color:#999;margin-top:6px;">0 keys detected</div>
+
+            <div style="margin-top:10px;">
+                <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin:0;text-transform:none;letter-spacing:0;font-size:12.5px;color:#ddd;">
+                    <input type="checkbox" id="importPreserveMeta" checked onchange="updateImportPreview()">
+                    Preserve per-key metadata (note, bind type, expiry) when present in JSON/CSV
+                </label>
+            </div>
+
+            <label>Default Bind Type</label>
+            <div class="bind-type-toggle">
+                <input type="radio" id="impBtHwid" name="impBindType" value="hwid" checked><label for="impBtHwid">HWID</label>
+                <input type="radio" id="impBtMac" name="impBindType" value="mac"><label for="impBtMac">MAC</label>
+                <input type="radio" id="impBtNone" name="impBindType" value="none"><label for="impBtNone">GLOBAL</label>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                    <label>Default Note</label>
+                    <input id="impNote" type="text" placeholder="e.g., Imported Batch">
+                </div>
+                <div>
+                    <label>Default Expiry</label>
+                    <select id="impExpiryPreset">
+                        <option value="">Lifetime (Blank)</option>
+                        <option value="d:1">1 Day</option>
+                        <option value="d:7">7 Days</option>
+                        <option value="d:30">30 Days</option>
+                        <option value="d:90">90 Days</option>
+                        <option value="d:365">1 Year (365 Days)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="importErr" style="color:var(--red);font-size:12px;margin-top:10px;text-align:center;"></div>
+            <div class="btn-row pasa-pasi-row" style="margin-top:16px;">
+                <button class="btn btn-ghost" onclick="closeImportModal()">Cancel</button>
+                <button class="btn btn-pri" id="importRunBtn" onclick="runImportLicenses()">Import Keys</button>
             </div>
         </div>
     </div>
@@ -2077,7 +2194,7 @@ token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</sp
         document.getElementById('cuUser').addEventListener('input', function () { this.value = this.value.toUpperCase(); });
 
         var pendingCreateCb = null;
-        function cancelOtp() { document.getElementById('otpModal').classList.remove('show'); document.getElementById('createBtn').disabled = false; }
+        function cancelOtp() { document.getElementById('otpModal').classList.remove('show'); document.getElementById('createBtn').disabled = false; var ib = document.getElementById('importRunBtn'); if (ib) ib.disabled = false; }
         function verifyOtp() {
             if (!document.getElementById('cuOtp').value.trim()) return;
             document.getElementById('otpModal').classList.remove('show');
@@ -2148,6 +2265,309 @@ token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</sp
 
         function closeBulkResult() { document.getElementById('bulkResultModal').classList.remove('show'); }
         function copyBulkResult() { copyTextDirect(document.getElementById('bulkResultText').value); }
+
+        // --- Export / Import Licenses ---
+        var EXPORT_SCOPE = 'all';
+        var EXPORT_FMT = 'json';
+        function getFilteredLicensesForExport() {
+            var q = (document.getElementById('searchTable').value || '').trim().toLowerCase();
+            var f = STATUS_FILTER;
+            return CURRENT_LICENSES.filter(function (u) {
+                var exp = isLicenseExpired(u.expiry);
+                if (f === 'active' && (u.banned || u.frozen || exp)) return false;
+                if (f === '7d' && !isKeyDurationDays(u, 7)) return false;
+                if (f === '30d' && !isKeyDurationDays(u, 30)) return false;
+                if (f === 'lifetime' && (u.expiry || Number(u.duration_sec || 0) > 0)) return false;
+                if (f === 'expired' && !exp) return false;
+                if (f === 'frozen' && !u.frozen) return false;
+                if (f === 'banned' && !u.banned) return false;
+                if (q && ((u.key || '') + ' ' + (u.note || '') + ' ' + (u.hwid || '') + ' ' + (u.macs || '')).toLowerCase().indexOf(q) === -1) return false;
+                return true;
+            });
+        }
+        function getExportTargetList() {
+            if (EXPORT_SCOPE === 'selected') return CURRENT_LICENSES.filter(function (u) { return !!SELECTED_KEYS[u.key]; });
+            if (EXPORT_SCOPE === 'filtered') return getFilteredLicensesForExport();
+            return CURRENT_LICENSES.slice();
+        }
+        function csvCell(v) {
+            var s = v === null || typeof v === 'undefined' ? '' : String(v);
+            if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+            return s;
+        }
+        function buildExportString(list, fmt) {
+            if (fmt === 'txt') {
+                return list.map(function (u) { return u.key; }).join('\n');
+            }
+            if (fmt === 'csv') {
+                var baseCols = ['key', 'note', 'bind_type', 'hwid', 'macs', 'created', 'expiry', 'duration_sec', 'hwid_date', 'macs_date', 'banned', 'ban_reason', 'ban_date', 'frozen'];
+                var colMap = {};
+                baseCols.forEach(function (c) { colMap[c] = true; });
+                list.forEach(function (u) {
+                    Object.keys(u).forEach(function (k) {
+                        if (!colMap[k]) { colMap[k] = true; baseCols.push(k); }
+                    });
+                });
+                var lines = [baseCols.join(',')];
+                list.forEach(function (u) {
+                    lines.push(baseCols.map(function (c) { return csvCell(u[c]); }).join(','));
+                });
+                return lines.join('\n');
+            }
+            return JSON.stringify(list, null, 2);
+        }
+        function renderExportPreview() {
+            var list = getExportTargetList();
+            document.getElementById('exportSubText').textContent = list.length + ' license(s) ready to export.';
+            document.getElementById('exportPreview').value = list.length ? buildExportString(list, EXPORT_FMT) : '';
+        }
+        function setExportScope(scope) {
+            EXPORT_SCOPE = scope;
+            document.querySelectorAll('#exportScopeSwitch button').forEach(function (b) {
+                b.classList.toggle('on', b.getAttribute('data-scope') === scope);
+            });
+            renderExportPreview();
+        }
+        function setExportFormat(fmt) {
+            EXPORT_FMT = fmt;
+            document.querySelectorAll('#exportFmtSwitch button').forEach(function (b) {
+                b.classList.toggle('on', b.getAttribute('data-fmt') === fmt);
+            });
+            renderExportPreview();
+        }
+        function openExportModal(defaultScope) {
+            if (!SID) return toast('Please configure a Google Sheet first.', 'error');
+            var allCount = CURRENT_LICENSES.length;
+            var filtCount = getFilteredLicensesForExport().length;
+            var selCount = Object.keys(SELECTED_KEYS).length;
+            document.getElementById('expCountAll').textContent = allCount;
+            document.getElementById('expCountFiltered').textContent = filtCount;
+            document.getElementById('expCountSelected').textContent = selCount;
+            var targetScope = defaultScope || (selCount > 0 ? 'selected' : 'all');
+            setExportScope(targetScope);
+            setExportFormat(EXPORT_FMT || 'json');
+            document.getElementById('exportModal').classList.add('show');
+        }
+        function closeExportModal() { document.getElementById('exportModal').classList.remove('show'); }
+        function copyExportData() {
+            var val = document.getElementById('exportPreview').value;
+            if (!val) return toast('Nothing to copy.', 'error');
+            copyTextDirect(val);
+        }
+        function downloadExportData() {
+            var val = document.getElementById('exportPreview').value;
+            if (!val) return toast('No licenses to download.', 'error');
+            var mime = EXPORT_FMT === 'json' ? 'application/json' : (EXPORT_FMT === 'csv' ? 'text/csv' : 'text/plain');
+            var d = new Date();
+            var stamp = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+            var filename = 'alone-auth-licenses-' + stamp + '.' + EXPORT_FMT;
+            var blob = new Blob([val], { type: mime + ';charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            toast('Exported ' + filename, 'success');
+        }
+
+        function parseCsvLine(line) {
+            var out = [], cur = '', inQ = false;
+            for (var i = 0; i < line.length; i++) {
+                var ch = line.charAt(i);
+                if (inQ) {
+                    if (ch === '"' && line.charAt(i + 1) === '"') { cur += '"'; i++; }
+                    else if (ch === '"') inQ = false;
+                    else cur += ch;
+                } else {
+                    if (ch === '"') inQ = true;
+                    else if (ch === ',') { out.push(cur); cur = ''; }
+                    else cur += ch;
+                }
+            }
+            out.push(cur);
+            return out;
+        }
+        function parseImportRecords(raw) {
+            var text = (raw || '').trim();
+            if (!text) return [];
+            var records = [];
+            if (text.charAt(0) === '[' || text.charAt(0) === '{') {
+                try {
+                    var parsed = JSON.parse(text);
+                    var arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.licenses) ? parsed.licenses : null);
+                    if (arr) {
+                        arr.forEach(function (item) {
+                            if (typeof item === 'string') {
+                                var k = item.trim();
+                                if (k) records.push({ key: k, hasMeta: false });
+                            } else if (item && typeof item === 'object' && item.key) {
+                                var obj = Object.assign({}, item);
+                                obj.key = String(item.key).trim();
+                                obj.hasMeta = true;
+                                records.push(obj);
+                            }
+                        });
+                        return records;
+                    }
+                } catch (e) {}
+            }
+            var lines = text.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+            if (lines.length > 0 && /^key\s*(,|$)/i.test(lines[0]) && lines[0].indexOf(',') !== -1) {
+                var headers = parseCsvLine(lines[0]).map(function (h) { return h.trim(); });
+                var lowerHeaders = headers.map(function (h) { return h.toLowerCase(); });
+                var keyIdx = lowerHeaders.indexOf('key');
+                if (keyIdx !== -1) {
+                    for (var i = 1; i < lines.length; i++) {
+                        var cols = parseCsvLine(lines[i]);
+                        var k = (cols[keyIdx] || '').trim();
+                        if (!k) continue;
+                        var obj = { key: k, hasMeta: true };
+                        for (var c = 0; c < headers.length; c++) {
+                            var hName = lowerHeaders[c];
+                            if (!hName || hName === 'key') continue;
+                            var val = (cols[c] !== undefined ? cols[c] : '').trim();
+                            if (hName === 'banned' || hName === 'frozen') obj[hName] = (val === 'true' || val === '1');
+                            else if (hName === 'duration_sec') obj[hName] = Number(val) || 0;
+                            else obj[headers[c]] = val;
+                        }
+                        records.push(obj);
+                    }
+                    return records;
+                }
+            }
+            text.split(/[\r\n,;]+/).forEach(function (part) {
+                var k = part.trim();
+                if (k) records.push({ key: k, hasMeta: false });
+            });
+            return records;
+        }
+        function getUniqueImportBatches() {
+            var raw = document.getElementById('importRawInput').value;
+            var parsed = parseImportRecords(raw);
+            var existingMap = {};
+            CURRENT_LICENSES.forEach(function (u) { existingMap[u.key] = true; });
+            var seen = {}, fresh = [], skipped = 0;
+            parsed.forEach(function (rec) {
+                if (!rec.key || seen[rec.key]) return;
+                seen[rec.key] = true;
+                if (existingMap[rec.key]) { skipped++; return; }
+                fresh.push(rec);
+            });
+            return { total: Object.keys(seen).length, fresh: fresh, skipped: skipped };
+        }
+        function updateImportPreview() {
+            var info = getUniqueImportBatches();
+            var el = document.getElementById('importStatsBar');
+            if (!info.total) {
+                el.innerHTML = '0 keys detected';
+                return;
+            }
+            el.innerHTML = '<span style="color:#fff;font-weight:600;">' + info.total + '</span> unique key(s) detected &bull; <span style="color:var(--green);">' + info.fresh.length + ' new</span> &bull; <span style="color:#888;">' + info.skipped + ' already exist</span>';
+        }
+        function handleImportFile(file) {
+            if (!file) return;
+            document.getElementById('importFileName').textContent = file.name + ' (' + Math.max(1, Math.round(file.size / 1024)) + ' KB)';
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+                document.getElementById('importRawInput').value = ev.target.result || '';
+                updateImportPreview();
+            };
+            reader.readAsText(file);
+        }
+        (function setupImportDropZone() {
+            var dz = document.getElementById('importDropZone');
+            if (!dz) return;
+            dz.addEventListener('dragover', function (e) { e.preventDefault(); dz.style.borderColor = '#69f0ae'; dz.style.background = 'rgba(105,240,174,0.06)'; });
+            dz.addEventListener('dragleave', function () { dz.style.borderColor = '#383838'; dz.style.background = '#0b0b0b'; });
+            dz.addEventListener('drop', function (e) {
+                e.preventDefault();
+                dz.style.borderColor = '#383838';
+                dz.style.background = '#0b0b0b';
+                if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    handleImportFile(e.dataTransfer.files[0]);
+                }
+            });
+        })();
+        function openImportModal() {
+            if (!SID) return toast('Please configure a Google Sheet first.', 'error');
+            document.getElementById('importFileInput').value = '';
+            document.getElementById('importFileName').textContent = 'Supports JSON (Alone Auth export), CSV, or plain TXT';
+            document.getElementById('importRawInput').value = '';
+            document.getElementById('impNote').value = '';
+            document.getElementById('impExpiryPreset').value = '';
+            document.getElementById('impBtHwid').checked = true;
+            document.getElementById('importPreserveMeta').checked = true;
+            document.getElementById('importErr').textContent = '';
+            updateImportPreview();
+            document.getElementById('importModal').classList.add('show');
+        }
+        function closeImportModal() { document.getElementById('importModal').classList.remove('show'); }
+        function runImportLicenses() {
+            var info = getUniqueImportBatches();
+            var errEl = document.getElementById('importErr');
+            errEl.textContent = '';
+            if (!info.fresh.length) {
+                errEl.textContent = info.total ? 'All detected keys already exist in this sheet.' : 'Please upload a file or paste at least one key.';
+                return;
+            }
+            var preserve = document.getElementById('importPreserveMeta').checked;
+            var defBt = document.querySelector('input[name="impBindType"]:checked').value;
+            var defNote = document.getElementById('impNote').value.trim();
+            var preVal = document.getElementById('impExpiryPreset').value;
+            var defDurSec = preVal.indexOf('d:') === 0 ? Number(preVal.slice(2)) * 86400 : 0;
+
+            var itemsToImport = info.fresh.map(function (rec) {
+                var useMeta = preserve && rec.hasMeta;
+                var obj = useMeta ? Object.assign({}, rec) : { key: rec.key };
+                delete obj.hasMeta;
+                obj.key = rec.key;
+                obj.bind_type = (useMeta && (rec.bind_type === 'hwid' || rec.bind_type === 'mac' || rec.bind_type === 'none')) ? rec.bind_type : defBt;
+                obj.note = (useMeta && typeof rec.note !== 'undefined' && rec.note !== '') ? String(rec.note) : defNote;
+                obj.expiry = (useMeta && rec.expiry) ? String(rec.expiry) : '';
+                obj.duration_sec = (useMeta && Number(rec.duration_sec || 0) > 0) ? Number(rec.duration_sec) : (obj.expiry ? 0 : defDurSec);
+                if (!useMeta) {
+                    obj.hwid = '';
+                    obj.macs = '';
+                    obj.hwid_date = '';
+                    obj.macs_date = '';
+                    obj.banned = false;
+                    obj.ban_reason = '';
+                    obj.ban_date = '';
+                    obj.frozen = false;
+                }
+                return obj;
+            });
+
+            var btn = document.getElementById('importRunBtn');
+            btn.disabled = true;
+
+            function sendBatch(otp) {
+                apiCall('importLicenses', { licenses: itemsToImport, otp: otp || '' }, function (r) {
+                    if (r.success) {
+                        btn.disabled = false;
+                        closeImportModal();
+                        refresh();
+                        toast('Imported ' + (r.count || itemsToImport.length) + ' license(s) instantly.' + (info.skipped ? ' (' + info.skipped + ' duplicate(s) skipped)' : ''), 'success');
+                    } else if (r.require_otp) {
+                        pendingCreateCb = function () { sendBatch(document.getElementById('cuOtp').value.trim()); };
+                        document.getElementById('cuOtp').value = '';
+                        document.getElementById('otpErr').textContent = '';
+                        document.getElementById('otpModal').classList.add('show');
+                    } else {
+                        btn.disabled = false;
+                        if (r.error === 'Action target invalid' || r.error === 'Unknown system action request') {
+                            errEl.textContent = 'Please redeploy updated code.gs to Google Apps Script for instant A-to-Z import.';
+                        } else {
+                            errEl.textContent = r.error || 'Import failed.';
+                        }
+                    }
+                });
+            }
+            sendBatch('');
+        }
 
         // --- Edit Expiry ---
         function openExpiryModal(key) {
