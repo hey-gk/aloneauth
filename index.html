@@ -2814,7 +2814,7 @@ data = auth.<span class="c-fun">get_upload</span>(sid, <span class="c-str">"app_
                         : AloneCrypto.bytesToB64(rawBytes);
 
                     var CELL_CHUNK = 48000;
-                    var BATCH_CHUNKS = 35; // ~1.68 MB per POST request (1 request for files <= ~1.25 MB raw)
+                    var BATCH_CHUNKS = 80; // ~3.84 MB per POST request (1 request for files <= ~2.8 MB raw)
                     var allChunks = [];
                     for (var pos = 0; pos < encodedStr.length; pos += CELL_CHUNK) {
                         allChunks.push(encodedStr.slice(pos, pos + CELL_CHUNK));
@@ -4375,28 +4375,30 @@ inline std::string getLinks(const std::string& sheet_id, const std::string& name
   return jsonStr(resp, "url");
 }
 
-// Fetch uploaded file bytes (automatically decrypts if decrypt_key is provided / needed)
+// Fetch uploaded file bytes in fast batched requests (automatically decrypts if decrypt_key is provided / needed)
 inline std::vector<uint8_t> getUpload(const std::string& sheet_id, const std::string& name, const std::string& decrypt_key = "") {
-  std::string meta = signedPost("getUploadMeta", sheet_id, "\"name\":\"" + jsonEscape(name) + "\"");
-  if (meta.find("\"success\":true") == std::string::npos) {
-    lastError = jsonStr(meta, "error");
-    if (lastError.empty()) lastError = "Upload not found";
-    return {};
-  }
-  bool encrypted = (meta.find("\"encrypted\":true") != std::string::npos);
-  int chunkCount = jsonInt(meta, "chunkCount");
-  if (encrypted && decrypt_key.empty()) {
-    lastError = "Decrypt key required for this upload";
-    return {};
-  }
   std::string fullData;
-  for (int i = 0; i < chunkCount; ++i) {
-    std::string ck = signedPost("getUploadChunk", sheet_id, "\"name\":\"" + jsonEscape(name) + "\",\"chunk_index\":" + std::to_string(i));
-    if (ck.find("\"success\":true") == std::string::npos) {
-      lastError = "Failed downloading chunk " + std::to_string(i);
+  bool encrypted = false;
+  int startIdx = 0;
+  for (;;) {
+    std::string res = signedPost("getUploadBatch", sheet_id, "\"name\":\"" + jsonEscape(name) + "\",\"start_index\":" + std::to_string(startIdx) + ",\"max_chunks\":200");
+    if (res.find("\"success\":true") == std::string::npos) {
+      lastError = jsonStr(res, "error");
+      if (lastError.empty()) lastError = "Upload not found";
       return {};
     }
-    fullData += jsonStr(ck, "data");
+    if (startIdx == 0) {
+      encrypted = (res.find("\"encrypted\":true") != std::string::npos);
+      if (encrypted && decrypt_key.empty()) {
+        lastError = "Decrypt key required for this upload";
+        return {};
+      }
+    }
+    fullData += jsonStr(res, "data");
+    if (res.find("\"done\":true") != std::string::npos) break;
+    int nextIdx = jsonInt(res, "nextIndex");
+    if (nextIdx <= startIdx) break;
+    startIdx = nextIdx;
   }
   lastError = "";
   if (encrypted) {
@@ -4615,25 +4617,27 @@ namespace GkAuth {
 
         public static byte[] GetUpload(string sheetId, string name, string decryptKey = "") {
             try {
-                var meta = SignedPost("getUploadMeta", sheetId, new Dictionary<string, object> { ["name"] = name });
-                if (!meta.TryGetProperty("success", out var s) || !s.GetBoolean()) {
-                    LastError = meta.TryGetProperty("error", out var er) ? er.GetString() : "Upload not found";
-                    return Array.Empty<byte>();
-                }
-                bool encrypted = meta.TryGetProperty("encrypted", out var eFlag) && eFlag.GetBoolean();
-                int chunkCount = meta.TryGetProperty("chunkCount", out var cc) ? cc.GetInt32() : 0;
-                if (encrypted && string.IsNullOrEmpty(decryptKey)) {
-                    LastError = "Decrypt key required for this upload";
-                    return Array.Empty<byte>();
-                }
                 var sb = new StringBuilder();
-                for (int i = 0; i < chunkCount; i++) {
-                    var ck = SignedPost("getUploadChunk", sheetId, new Dictionary<string, object> { ["name"] = name, ["chunk_index"] = i });
-                    if (!ck.TryGetProperty("success", out var cs) || !cs.GetBoolean()) {
-                        LastError = $"Failed downloading chunk {i}";
+                bool encrypted = false;
+                int startIdx = 0;
+                while (true) {
+                    var res = SignedPost("getUploadBatch", sheetId, new Dictionary<string, object> { ["name"] = name, ["start_index"] = startIdx, ["max_chunks"] = 200 });
+                    if (!res.TryGetProperty("success", out var s) || !s.GetBoolean()) {
+                        LastError = res.TryGetProperty("error", out var er) ? er.GetString() : "Upload not found";
                         return Array.Empty<byte>();
                     }
-                    sb.Append(ck.GetProperty("data").GetString() ?? "");
+                    if (startIdx == 0) {
+                        encrypted = res.TryGetProperty("encrypted", out var eFlag) && eFlag.GetBoolean();
+                        if (encrypted && string.IsNullOrEmpty(decryptKey)) {
+                            LastError = "Decrypt key required for this upload";
+                            return Array.Empty<byte>();
+                        }
+                    }
+                    sb.Append(res.TryGetProperty("data", out var dEl) ? (dEl.GetString() ?? "") : "");
+                    if (res.TryGetProperty("done", out var doneEl) && doneEl.GetBoolean()) break;
+                    int nextIdx = res.TryGetProperty("nextIndex", out var ni) ? ni.GetInt32() : startIdx;
+                    if (nextIdx <= startIdx) break;
+                    startIdx = nextIdx;
                 }
                 LastError = "";
                 var full = sb.ToString();
@@ -4801,22 +4805,26 @@ def get_links(sheet_id, name):
 def get_upload(sheet_id, name, decrypt_key=""):
     global LAST_ERROR
     try:
-        meta = _signed_post("getUploadMeta", sheet_id, {"name": name})
-        if not meta.get("success"):
-            LAST_ERROR = meta.get("error", "Upload not found")
-            return b""
-        encrypted = bool(meta.get("encrypted"))
-        chunk_count = int(meta.get("chunkCount", 0))
-        if encrypted and not decrypt_key:
-            LAST_ERROR = "Decrypt key required for this upload"
-            return b""
         parts = []
-        for i in range(chunk_count):
-            ck = _signed_post("getUploadChunk", sheet_id, {"name": name, "chunk_index": i})
-            if not ck.get("success"):
-                LAST_ERROR = f"Failed downloading chunk {i}"
+        encrypted = False
+        start_idx = 0
+        while True:
+            res = _signed_post("getUploadBatch", sheet_id, {"name": name, "start_index": start_idx, "max_chunks": 200})
+            if not res.get("success"):
+                LAST_ERROR = res.get("error", "Upload not found")
                 return b""
-            parts.append(ck.get("data", ""))
+            if start_idx == 0:
+                encrypted = bool(res.get("encrypted"))
+                if encrypted and not decrypt_key:
+                    LAST_ERROR = "Decrypt key required for this upload"
+                    return b""
+            parts.append(res.get("data", ""))
+            if res.get("done"):
+                break
+            next_idx = int(res.get("nextIndex", start_idx))
+            if next_idx <= start_idx:
+                break
+            start_idx = next_idx
         full = "".join(parts)
         LAST_ERROR = ""
         return _decrypt_enc1_bytes(full, decrypt_key) if encrypted else base64.b64decode(full)
