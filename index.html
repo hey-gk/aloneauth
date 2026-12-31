@@ -3157,12 +3157,20 @@ data = auth.<span class="c-fun">get_upload</span>(sid, <span class="c-str">"app_
         function isKeyDurationDays(u, days) {
             var ds = Number(u.duration_sec || 0);
             if (ds > 0) return ds === days * 86400;
-            if (u.expiry && u.created) {
+            if (u.expiry) {
                 var expMs = parseExpiryMs(u.expiry);
-                var crMs = new Date(u.created).getTime();
-                if (expMs && !isNaN(crMs)) {
-                    var diffDays = (expMs - crMs) / 86400000;
-                    return diffDays >= days - 0.5 && diffDays <= days + 1.1;
+                if (u.created) {
+                    var crMs = new Date(u.created).getTime();
+                    if (expMs && !isNaN(crMs)) {
+                        var diffDays = (expMs - crMs) / 86400000;
+                        return diffDays >= days - 0.5 && diffDays <= days + 1.1;
+                    }
+                }
+                if (expMs) {
+                    var remSec = Math.floor((expMs - Date.now()) / 1000);
+                    if (days === 1) return remSec >= 0 && remSec <= 86400;
+                    if (days === 7) return remSec > 86400 && remSec <= 7 * 86400;
+                    if (days === 30) return remSec > 7 * 86400 && remSec <= 30 * 86400;
                 }
             }
             return false;
@@ -3859,12 +3867,12 @@ data = auth.<span class="c-fun">get_upload</span>(sid, <span class="c-str">"app_
             var box = document.getElementById('bulkExpKeyList');
             var list = CURRENT_LICENSES.filter(function (u) {
                 var exp = isLicenseExpired(u.expiry);
-                var sec = getRemainingSec(u.expiry);
-                if (_BULK_EXP_FILTER === 'lifetime') return !u.expiry;
+                var ds = Number(u.duration_sec || 0);
+                if (_BULK_EXP_FILTER === 'lifetime') return !u.expiry && ds <= 0;
                 if (_BULK_EXP_FILTER === 'expired') return exp;
-                if (_BULK_EXP_FILTER === '1d') return !exp && sec !== null && sec >= 0 && sec <= 86400;
-                if (_BULK_EXP_FILTER === '7d') return !exp && sec !== null && sec >= 0 && sec <= 7 * 86400;
-                if (_BULK_EXP_FILTER === '30d') return !exp && sec !== null && sec >= 0 && sec <= 30 * 86400;
+                if (_BULK_EXP_FILTER === '1d') return !exp && isKeyDurationDays(u, 1);
+                if (_BULK_EXP_FILTER === '7d') return !exp && isKeyDurationDays(u, 7);
+                if (_BULK_EXP_FILTER === '30d') return !exp && isKeyDurationDays(u, 30);
                 return true;
             });
             if (!list.length) {
@@ -3876,7 +3884,9 @@ data = auth.<span class="c-fun">get_upload</span>(sid, <span class="c-str">"app_
             box.innerHTML = list.map(function (u) {
                 var exp = isLicenseExpired(u.expiry);
                 var sec = getRemainingSec(u.expiry);
-                var badge = !u.expiry ? '<span class="tag tag-life" style="font-size:11px;padding:2px 8px;">Lifetime</span>'
+                var ds = Number(u.duration_sec || 0);
+                var badge = (!u.expiry && ds <= 0) ? '<span class="tag tag-life" style="font-size:11px;padding:2px 8px;">Lifetime</span>'
+                    : (!u.expiry && ds > 0) ? '<span class="tag tag-warn" style="font-size:11px;padding:2px 8px;">Pending (' + formatDurShort(ds) + ')</span>'
                     : (exp ? '<span class="tag tag-exp" style="font-size:11px;padding:2px 8px;">Expired (' + esc(formatDisplayExpiry(u.expiry)) + ')</span>'
                     : '<span class="tag tag-warn" style="font-size:11px;padding:2px 8px;">' + formatRemainingShort(sec) + ' (' + esc(formatDisplayExpiry(u.expiry)) + ')</span>');
                 return '<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:7px;background:#121212;border:1px solid #1f1f1f;cursor:pointer;margin:0;">' +
