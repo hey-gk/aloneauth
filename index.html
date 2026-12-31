@@ -17,7 +17,7 @@
             desc: "Generate, verify, and manage license keys from one dashboard. Powered by Google Sheets with expiry dates, bulk creation, and HWID/MAC binding.",
             prefix: "ALONE-"
         };
-        var API = 'https://script.google.com/macros/s/AKfycbxeP11Q-xe0uRFIvqpAHRHvjjGDF1Bfl3ZFAC9eWYNcRpnqKgY42jUwwmx6IVu1WoONeQ/exec';
+        var API = 'https://script.google.com/macros/s/AKfycbxkS0CZrBrGs8LxbSdHNOAbzAgasEwJ0GSqHiKSt1jJVH7pigIGFkX3Tp9iztYMNf4/exec';
         var DONATE = { binance: '1013131867', bkash: '+8801310844515', nogod: '+8801310844515', discord: 'hey_gk' };
         function g(n, v) { var e = document.getElementById(n); if (e) e.textContent = v; }
         function initGlobals() {
@@ -687,6 +687,7 @@
                         <button class="btn btn-ghost" style="height:30px;padding:0 10px;font-size:12px;color:#67e8f9;border-color:rgba(103,232,249,0.28);" onclick="doBulkOp('freeze')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>Freeze</button>
                         <button class="btn btn-ghost" style="height:30px;padding:0 10px;font-size:12px;" onclick="doBulkOp('unfreeze')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/></svg>Unfreeze</button>
                         <button class="btn btn-ghost" style="height:30px;padding:0 10px;font-size:12px;color:var(--red);border-color:rgba(255,107,107,0.28);" onclick="doBulkOp('ban')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>Ban</button>
+                        <button class="btn btn-ghost" style="height:30px;padding:0 10px;font-size:12px;" onclick="openBulkSubsModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Subs</button>
                         <button class="btn btn-ghost" style="height:30px;padding:0 10px;font-size:12px;" onclick="openExportModal('selected')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button>
                         <button class="btn btn-cancel" style="height:30px;padding:0 10px;font-size:12px;" onclick="doBulkOp('delete')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button>
                         <button class="plain" style="padding:4px 8px;color:#999;" onclick="clearRowSelection()" title="Clear selection">✕</button>
@@ -724,11 +725,15 @@
         </div>
 
         <div class="tab-content" id="tab-settings">
-            <div class="sub-tab-bar">
-                <div class="sub-tab active" data-sub="configure" onclick="switchSubTab('configure')">Configure</div>
+            <div class="sub-tab-bar" style="flex-wrap:wrap;gap:8px;margin-bottom:18px;">
+                <div class="sub-tab active" data-sub="configure" onclick="switchSubTab('configure')">General</div>
+                <div class="sub-tab" data-sub="storage" onclick="switchSubTab('storage')">Links &amp; Uploads</div>
+                <div class="sub-tab" data-sub="subs" onclick="switchSubTab('subs')">Subscriptions</div>
+                <div class="sub-tab" data-sub="security" onclick="switchSubTab('security')">Security &amp; Data</div>
                 <div class="sub-tab" data-sub="examples" onclick="switchSubTab('examples')">API &amp; Examples</div>
             </div>
 
+            <!-- 1. GENERAL -->
             <div class="sub-content active" id="sub-configure">
                 <div class="grid-2-col">
                     <div class="settings-section">
@@ -779,26 +784,117 @@
                         </div>
                         <p style="font-size:12px;color:#777;margin-top:8px">Current prefix: <code id="settingsKeyPrefixDisplay" style="color:#fff">ALONE-</code>. Saved locally for single &amp; bulk key generation.</p>
                     </div>
+                </div>
+            </div>
 
+            <!-- 2. LINKS & UPLOADS -->
+            <div class="sub-content" id="sub-storage">
+                <div class="grid-2-col">
                     <div class="settings-section">
-                        <h3>Links Prefix</h3>
-                        <label>Current Links Prefix</label>
-                        <div class="current-sid" id="settingsLinksPrefixDisplay">—</div>
-                        <label>Set New Links Prefix</label>
-                        <div class="pasa-pasi-row">
-                            <input id="settingsLinksPrefixInput" type="text" placeholder='e.g., "https://example.com/lz"' style="flex:1">
-                            <button class="btn btn-green" onclick="setLinksPrefix()">Update</button>
+                        <h3>Custom Links List</h3>
+                        <p style="font-size:12px;color:#777;margin-bottom:10px">Store encrypted named links in your sheet. Select a link below to edit/replace or delete it.</p>
+                        <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;">
+                            <input id="linkNameInput" type="text" placeholder="Name (e.g. ff)">
+                            <input id="linkUrlInput" type="text" placeholder="https://example.com/...">
+                        </div>
+                        <div class="pasa-pasi-row" style="margin-top:10px;gap:8px;flex-wrap:wrap;">
+                            <button class="btn btn-pri" id="linkSaveBtn" onclick="saveCustomLink()" style="flex:1;">Add Link</button>
+                            <button class="btn btn-ghost" id="linkCancelBtn" onclick="cancelLinkEdit()" style="display:none;">Cancel</button>
+                        </div>
+                        <div id="linksListContainer" style="margin-top:14px;display:flex;flex-direction:column;gap:7px;max-height:240px;overflow-y:auto;"></div>
+                        <div id="linkSelectionBar" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid #242424;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+                            <span id="linkSelectedLabel" style="font-size:12px;color:#bbb;">Selected</span>
+                            <div style="display:flex;gap:6px;">
+                                <button class="btn btn-ghost" style="height:32px;padding:0 12px;font-size:12px;" onclick="startReplaceLink()">Replace</button>
+                                <button class="btn btn-ghost" style="height:32px;padding:0 12px;font-size:12px;" onclick="cancelLinkSelection()">Cancel</button>
+                                <button class="btn btn-cancel" style="height:32px;padding:0 12px;font-size:12px;" onclick="deleteSelectedLink()">Delete</button>
+                            </div>
                         </div>
                     </div>
 
                     <div class="settings-section">
-                        <h3>Setup Link</h3>
-                        <label>Current Setup Link</label>
-                        <div class="current-sid" id="settingsSetupLinkDisplay">—</div>
-                        <label>Set New Setup Link</label>
-                        <div class="pasa-pasi-row">
-                            <input id="settingsSetupLinkInput" type="text" placeholder='e.g., "https://example.com/setup.exe"' style="flex:1">
-                            <button class="btn btn-green" onclick="setSetupLink()">Update</button>
+                        <h3>File / App Uploads (Sheet Storage)</h3>
+                        <p style="font-size:12px;color:#777;margin-bottom:10px">Upload files directly to your Google Sheet with optional encryption. Select an uploaded item to Replace, Cancel, or Delete.</p>
+                        <div id="uploadReplaceBanner" style="display:none;margin-bottom:10px;padding:8px 12px;border-radius:8px;background:rgba(245,166,35,0.1);border:1px solid rgba(245,166,35,0.35);font-size:12px;color:var(--amber);align-items:center;justify-content:space-between;gap:8px;">
+                            <span id="uploadReplaceText">Replacing file...</span>
+                            <button class="btn btn-ghost" style="height:26px;padding:0 10px;font-size:11px;" onclick="cancelUploadReplace()">Cancel</button>
+                        </div>
+                        <label style="margin-top:4px;">Upload Name</label>
+                        <input id="uploadNameInput" type="text" placeholder="e.g., loader or app_v1" style="width:100%;">
+                        <label style="margin-top:10px;">Select or Drag &amp; Drop File</label>
+                        <div id="uploadDropZone" onclick="document.getElementById('uploadFileInput').click()"
+                             ondragover="handleUploadDragOver(event)" ondragleave="handleUploadDragLeave(event)" ondrop="handleUploadDrop(event)"
+                             style="border:1.5px dashed #383838;border-radius:10px;padding:18px 12px;text-align:center;cursor:pointer;background:#0b0b0b;transition:var(--trans);">
+                            <input id="uploadFileInput" type="file" style="display:none;" onchange="handleUploadFilePicked(this.files[0])">
+                            <div style="font-size:13px;color:#ddd;font-weight:500;">Click to choose file or drag &amp; drop here</div>
+                            <div id="uploadFilePickedLabel" style="font-size:11.5px;color:#777;margin-top:4px;">No file selected</div>
+                        </div>
+                        <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin-top:12px;color:#ddd;font-size:12.5px;">
+                            <input type="checkbox" id="uploadEncToggle" checked onchange="toggleUploadEncKey()">
+                            Enable Encryption (Recommended)
+                        </label>
+                        <div id="uploadEncKeyWrap" style="margin-top:8px;">
+                            <input id="uploadEncKeyInput" type="password" placeholder="Enter encryption key (required for decrypt)" style="width:100%;">
+                        </div>
+                        <div id="uploadProgressWrap" style="display:none;margin-top:12px;">
+                            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#bbb;margin-bottom:5px;">
+                                <span id="uploadProgressLabel">Uploading...</span>
+                                <span id="uploadProgressPct">0%</span>
+                            </div>
+                            <div style="height:6px;background:#1c1c1c;border-radius:999px;overflow:hidden;border:1px solid #2c2c2c;">
+                                <div id="uploadProgressBar" style="height:100%;width:0%;background:var(--green);transition:width .15s;"></div>
+                            </div>
+                        </div>
+                        <div class="pasa-pasi-row" style="margin-top:12px;gap:8px;">
+                            <button class="btn btn-green" id="uploadStartBtn" onclick="startFileUpload()" style="flex:1;">Upload File</button>
+                            <button class="btn btn-cancel" id="uploadCancelBtn" onclick="cancelFileUpload()" style="display:none;">Cancel</button>
+                        </div>
+                        <div id="uploadsListContainer" style="margin-top:14px;display:flex;flex-direction:column;gap:7px;max-height:220px;overflow-y:auto;"></div>
+                        <div id="uploadSelectionBar" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid #242424;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+                            <span id="uploadSelectedLabel" style="font-size:12px;color:#bbb;">Selected</span>
+                            <div style="display:flex;gap:6px;">
+                                <button class="btn btn-ghost" style="height:32px;padding:0 12px;font-size:12px;" onclick="startReplaceSelectedUpload()">Replace</button>
+                                <button class="btn btn-ghost" style="height:32px;padding:0 12px;font-size:12px;" onclick="cancelUploadSelection()">Cancel</button>
+                                <button class="btn btn-cancel" style="height:32px;padding:0 12px;font-size:12px;" onclick="deleteSelectedUpload()">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. SUBSCRIPTIONS -->
+            <div class="sub-content" id="sub-subs">
+                <div class="settings-section" style="max-width:680px;">
+                    <h3>Subscriptions</h3>
+                    <p style="font-size:12px;color:#777;margin-bottom:12px">Create subscription apps (e.g. <code>free-free</code>, <code>rob-run</code>). Assign one or more subscriptions to any key so the same key works across multiple apps.</p>
+                    <div class="pasa-pasi-row" style="gap:8px;">
+                        <input id="subNameInput" type="text" placeholder="e.g., free-free or rob-run" style="flex:1;" onkeydown="if(event.key==='Enter')saveSubscriptionItem()">
+                        <button class="btn btn-pri" id="subSaveBtn" onclick="saveSubscriptionItem()">Add Sub</button>
+                        <button class="btn btn-ghost" id="subCancelBtn" onclick="cancelSubEdit()" style="display:none;">Cancel</button>
+                    </div>
+                    <div id="subsListContainer" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;"></div>
+                    <div id="subSelectionBar" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid #242424;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+                        <span id="subSelectedLabel" style="font-size:12px;color:#bbb;">Selected</span>
+                        <div style="display:flex;gap:6px;">
+                            <button class="btn btn-ghost" style="height:32px;padding:0 12px;font-size:12px;" onclick="startRenameSub()">Rename</button>
+                            <button class="btn btn-ghost" style="height:32px;padding:0 12px;font-size:12px;" onclick="cancelSubSelection()">Cancel</button>
+                            <button class="btn btn-cancel" style="height:32px;padding:0 12px;font-size:12px;" onclick="deleteSelectedSub()">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. SECURITY & DATA -->
+            <div class="sub-content" id="sub-security">
+                <div class="grid-2-col">
+                    <div class="settings-section">
+                        <h3>Admin Security</h3>
+                        <label>Signed-in Admin ID</label>
+                        <div class="current-sid" id="settingsAdminIdDisplay">Not logged in</div>
+                        <p style="font-size:12px;color:#777;margin-top:8px;">Admin credentials are securely hashed on your database and cached encrypted in your browser's localStorage.</p>
+                        <div class="pasa-pasi-row" style="gap:10px;margin-top:14px;">
+                            <button class="btn btn-pri" style="flex:1;" onclick="openChangeAdminModal()">Change ID / Password</button>
+                            <button class="btn btn-cancel" onclick="logoutCurrentSheet()">Lock / Logout</button>
                         </div>
                     </div>
 
@@ -832,28 +928,31 @@
 
 <span class="c-typ">int</span> <span class="c-fun">main</span>() {
     <span class="c-typ">std::string</span> sid = <span class="c-str">"YOUR_SHEET_ID"</span>;
+    <span class="c-typ">std::string</span> sub = <span class="c-str">"rob-run"</span>; <span class="c-com">// Optional subscription</span>
     <span class="c-typ">std::string</span> sv = gk_auth::<span class="c-fun">checkUpdate</span>(sid);
     <span class="c-key">if</span> (!sv.<span class="c-fun">empty</span>() &amp;&amp; sv != <span class="c-str">"1.0"</span>)
         <span class="c-typ">std::cout</span> &lt;&lt; <span class="c-str">"Update: "</span> &lt;&lt; sv &lt;&lt; <span class="c-str">"\n"</span>;
 
-    <span class="c-com">// Auto-login checks HWID, MACs &amp; Ban</span>
-    <span class="c-key">if</span> (gk_auth::<span class="c-fun">login</span>(sid)) {
-        <span class="c-key">if</span> (!gk_auth::<span class="c-fun">checkExpiry</span>(sid)) {
-            <span class="c-typ">std::cout</span> &lt;&lt; <span class="c-str">"[DEBUG] "</span> &lt;&lt; gk_auth::lastError &lt;&lt; <span class="c-str">"\n"</span>;
+    <span class="c-com">// Auto-login checks HWID, MACs, Ban &amp; Sub</span>
+    <span class="c-key">if</span> (!gk_auth::<span class="c-fun">login</span>(sid, sub)) {
+        <span class="c-typ">std::string</span> key;
+        <span class="c-typ">std::cout</span> &lt;&lt; <span class="c-str">"License Key: "</span>;
+        <span class="c-fun">std::getline</span>(<span class="c-typ">std::cin</span>, key);
+        <span class="c-key">if</span> (!gk_auth::<span class="c-fun">registerKey</span>(sid, key, sub)) {
+            <span class="c-typ">std::cout</span> &lt;&lt; <span class="c-str">"[DEBUG] DENIED: "</span> &lt;&lt; gk_auth::lastError &lt;&lt; <span class="c-str">"\n"</span>;
             <span class="c-key">return</span> <span class="c-num">1</span>;
         }
-        <span class="c-typ">std::cout</span> &lt;&lt; <span class="c-str">"[DEBUG] AUTO LOGIN OK | Expires: "</span> &lt;&lt; gk_auth::lastExpiry &lt;&lt; <span class="c-str">"\n"</span>;
-        <span class="c-key">return</span> <span class="c-num">0</span>;
     }
+    <span class="c-key">if</span> (!gk_auth::<span class="c-fun">checkExpiry</span>(sid, <span class="c-str">""</span>, sub)) {
+        <span class="c-typ">std::cout</span> &lt;&lt; <span class="c-str">"[DEBUG] "</span> &lt;&lt; gk_auth::lastError &lt;&lt; <span class="c-str">"\n"</span>;
+        <span class="c-key">return</span> <span class="c-num">1</span>;
+    }
+    <span class="c-typ">std::cout</span> &lt;&lt; <span class="c-str">"[DEBUG] OK | Expires: "</span> &lt;&lt; gk_auth::lastExpiry &lt;&lt; <span class="c-str">"\n"</span>;
 
-    <span class="c-typ">std::string</span> key;
-    <span class="c-typ">std::cout</span> &lt;&lt; <span class="c-str">"License Key: "</span>;
-    <span class="c-fun">std::getline</span>(<span class="c-typ">std::cin</span>, key);
-    <span class="c-key">if</span> (gk_auth::<span class="c-fun">registerKey</span>(sid, key) &amp;&amp; gk_auth::<span class="c-fun">checkExpiry</span>(sid, key)) {
-        <span class="c-typ">std::cout</span> &lt;&lt; <span class="c-str">"[DEBUG] ACCESS GRANTED | Expires: "</span> &lt;&lt; gk_auth::lastExpiry &lt;&lt; <span class="c-str">"\n"</span>;
-    } <span class="c-key">else</span> {
-        <span class="c-typ">std::cout</span> &lt;&lt; <span class="c-str">"[DEBUG] DENIED: "</span> &lt;&lt; gk_auth::lastError &lt;&lt; <span class="c-str">"\n"</span>;
-    }
+    <span class="c-com">// Custom Link &amp; Encrypted Upload</span>
+    <span class="c-typ">std::string</span> url = gk_auth::<span class="c-fun">getLinks</span>(sid, <span class="c-str">"ff"</span>);
+    <span class="c-key">auto</span> bytes = gk_auth::<span class="c-fun">getUpload</span>(sid, <span class="c-str">"app_v1"</span>, <span class="c-str">"decrypt_key"</span>);
+    gk_auth::<span class="c-fun">downloadUpload</span>(sid, <span class="c-str">"app_v1"</span>, <span class="c-str">"out.exe"</span>, <span class="c-str">"decrypt_key"</span>);
     <span class="c-key">return</span> <span class="c-num">0</span>;
 }</pre>
                         </div>
@@ -866,25 +965,34 @@
                         <div class="code-wrap" id="codeCs">
                             <div class="code-header"><span>Program.cs</span><button class="copy-btn" onclick="copyCode('codeCs')">Copy</button></div>
                             <pre><span class="c-key">using</span> System;
+<span class="c-key">using</span> System.IO;
 <span class="c-key">using</span> GkAuth;
 
 <span class="c-typ">string</span> sid = <span class="c-str">"YOUR_SHEET_ID"</span>;
+<span class="c-typ">string</span> sub = <span class="c-str">"rob-run"</span>; <span class="c-com">// Optional subscription</span>
 <span class="c-typ">string</span> sv = Auth.<span class="c-fun">CheckUpdate</span>(sid);
 <span class="c-key">if</span> (!<span class="c-typ">string</span>.<span class="c-fun">IsNullOrEmpty</span>(sv) &amp;&amp; sv != Auth.AppVersion)
     Console.<span class="c-fun">WriteLine</span>(<span class="c-str">"Update: "</span> + sv);
 
-<span class="c-com">// Checks HWID, MACs, Ban &amp; Online Expiry</span>
-<span class="c-key">if</span> (Auth.<span class="c-fun">Login</span>(sid)) {
-    <span class="c-key">if</span> (!Auth.<span class="c-fun">CheckExpiry</span>(sid)) { Console.<span class="c-fun">WriteLine</span>(<span class="c-str">"[DEBUG] "</span> + Auth.LastError); <span class="c-key">return</span>; }
-    Console.<span class="c-fun">WriteLine</span>($<span class="c-str">"[DEBUG] AUTO LOGIN OK | Expires: {Auth.LastExpiry}"</span>);
+<span class="c-com">// Checks HWID, MACs, Ban &amp; Sub</span>
+<span class="c-key">if</span> (!Auth.<span class="c-fun">Login</span>(sid, sub)) {
+    Console.<span class="c-fun">Write</span>(<span class="c-str">"License Key: "</span>);
+    <span class="c-typ">string</span> input = Console.<span class="c-fun">ReadLine</span>();
+    <span class="c-key">if</span> (!Auth.<span class="c-fun">RegisterKey</span>(sid, input, sub)) {
+        Console.<span class="c-fun">WriteLine</span>(<span class="c-str">"[DEBUG] DENIED: "</span> + Auth.LastError);
+        <span class="c-key">return</span>;
+    }
+}
+<span class="c-key">if</span> (!Auth.<span class="c-fun">CheckExpiry</span>(sid, <span class="c-str">""</span>, sub)) {
+    Console.<span class="c-fun">WriteLine</span>(<span class="c-str">"[DEBUG] "</span> + Auth.LastError);
     <span class="c-key">return</span>;
 }
-Console.<span class="c-fun">Write</span>(<span class="c-str">"License Key: "</span>);
-<span class="c-typ">string</span> input = Console.<span class="c-fun">ReadLine</span>();
-<span class="c-key">if</span> (Auth.<span class="c-fun">RegisterKey</span>(sid, input) &amp;&amp; Auth.<span class="c-fun">CheckExpiry</span>(sid, input))
-    Console.<span class="c-fun">WriteLine</span>($<span class="c-str">"[DEBUG] ACCESS GRANTED | Expires: {Auth.LastExpiry}"</span>);
-<span class="c-key">else</span>
-    Console.<span class="c-fun">WriteLine</span>(<span class="c-str">"[DEBUG] DENIED: "</span> + Auth.LastError);</pre>
+Console.<span class="c-fun">WriteLine</span>($<span class="c-str">"[DEBUG] OK | Expires: {Auth.LastExpiry}"</span>);
+
+<span class="c-com">// Custom Link &amp; Encrypted Upload</span>
+<span class="c-typ">string</span> url = Auth.<span class="c-fun">GetLinks</span>(sid, <span class="c-str">"ff"</span>);
+<span class="c-typ">byte</span>[] data = Auth.<span class="c-fun">GetUpload</span>(sid, <span class="c-str">"app_v1"</span>, <span class="c-str">"decrypt_key"</span>);
+<span class="c-key">if</span> (data.Length &gt; <span class="c-num">0</span>) File.<span class="c-fun">WriteAllBytes</span>(<span class="c-str">"out.exe"</span>, data);</pre>
                         </div>
                     </div>
 
@@ -897,22 +1005,26 @@ Console.<span class="c-fun">Write</span>(<span class="c-str">"License Key: "</sp
                             <pre><span class="c-key">import</span> sys, auth
 
 sid = <span class="c-str">"YOUR_SHEET_ID"</span>
+sub = <span class="c-str">"rob-run"</span> <span class="c-com"># Optional subscription</span>
 sv = auth.<span class="c-fun">check_update</span>(sid)
 <span class="c-key">if</span> sv <span class="c-key">and</span> sv != auth.APP_VERSION:
     <span class="c-fun">print</span>(<span class="c-str">f"Update: {sv} available"</span>)
 
-<span class="c-com"># Checks HWID, MACs, Ban &amp; Online Expiry</span>
-<span class="c-key">if</span> auth.<span class="c-fun">login</span>(sid):
-    <span class="c-key">if</span> <span class="c-key">not</span> auth.<span class="c-fun">check_expiry</span>(sid):
-        <span class="c-fun">print</span>(<span class="c-str">f"[DEBUG] {auth.LAST_ERROR}"</span>); sys.<span class="c-fun">exit</span>(<span class="c-num">1</span>)
-    <span class="c-fun">print</span>(<span class="c-str">f"[DEBUG] AUTO LOGGED IN | Expires: {auth.LAST_EXPIRY}"</span>)
-    sys.<span class="c-fun">exit</span>(<span class="c-num">0</span>)
+<span class="c-com"># Checks HWID, MACs, Ban &amp; Sub</span>
+<span class="c-key">if</span> <span class="c-key">not</span> auth.<span class="c-fun">login</span>(sid, sub):
+    token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</span>)
+    <span class="c-key">if</span> <span class="c-key">not</span> auth.<span class="c-fun">register_key</span>(sid, token, sub):
+        <span class="c-fun">print</span>(<span class="c-str">f"[DEBUG] FAILED: {auth.LAST_ERROR}"</span>); sys.<span class="c-fun">exit</span>(<span class="c-num">1</span>)
 
-token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</span>)
-<span class="c-key">if</span> auth.<span class="c-fun">register_key</span>(sid, token) <span class="c-key">and</span> auth.<span class="c-fun">check_expiry</span>(sid, token):
-    <span class="c-fun">print</span>(<span class="c-str">f"[DEBUG] UNLOCKED | Expires: {auth.LAST_EXPIRY}"</span>)
-<span class="c-key">else</span>:
-    <span class="c-fun">print</span>(<span class="c-str">f"[DEBUG] FAILED: {auth.LAST_ERROR}"</span>)</pre>
+<span class="c-key">if</span> <span class="c-key">not</span> auth.<span class="c-fun">check_expiry</span>(sid, <span class="c-str">""</span>, sub):
+    <span class="c-fun">print</span>(<span class="c-str">f"[DEBUG] {auth.LAST_ERROR}"</span>); sys.<span class="c-fun">exit</span>(<span class="c-num">1</span>)
+<span class="c-fun">print</span>(<span class="c-str">f"[DEBUG] OK | Expires: {auth.LAST_EXPIRY}"</span>)
+
+<span class="c-com"># Custom Link &amp; Encrypted Upload</span>
+url = auth.<span class="c-fun">get_links</span>(sid, <span class="c-str">"ff"</span>)
+data = auth.<span class="c-fun">get_upload</span>(sid, <span class="c-str">"app_v1"</span>, <span class="c-str">"decrypt_key"</span>)
+<span class="c-key">if</span> data:
+    <span class="c-key">open</span>(<span class="c-str">"out.exe"</span>, <span class="c-str">"wb"</span>).<span class="c-fun">write</span>(data)</pre>
                         </div>
                     </div>
                 </div>
@@ -974,6 +1086,11 @@ token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</sp
 
             <label>Notes</label>
             <input id="cuPass" type="text" placeholder="e.g., VIP Subscription">
+
+            <div id="cuSubsWrap" style="display:none;">
+                <label>Subscriptions (Optional — multi-select)</label>
+                <div id="cuSubsChecks" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;"></div>
+            </div>
 
             <label>Expiry Date &amp; Time (Blank = Lifetime)</label>
             <div style="display:grid;grid-template-columns:1fr 1.25fr;gap:8px;">
@@ -1081,6 +1198,31 @@ token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</sp
                 <button class="btn btn-pri" id="verifyOtpBtn" onclick="verifyOtp()">Verify</button>
             </div>
             <div id="otpErr" style="color:var(--red);font-size:12px;margin-top:10px;text-align:center;"></div>
+        </div>
+    </div>
+
+    <!-- EDIT SUBSCRIPTIONS MODAL (Single or Bulk Keys) -->
+    <div class="modal-overlay" id="subsModal" onclick="if(event.target===this)closeSubsModal()">
+        <div class="modal" style="width:min(420px,94vw);">
+            <div class="m-icon" style="color:var(--blue);border-color:rgba(100,181,246,0.3);background:rgba(100,181,246,0.08);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+            <h3 id="subsModalTitle">Edit Subscriptions</h3>
+            <p id="subsModalTarget" style="font-family:'Fira Code',monospace;color:#bbb;font-size:12px;"></p>
+            <div id="subsBulkModeWrap" style="display:none;margin-bottom:10px;">
+                <label>Action Mode</label>
+                <select id="subsBulkMode">
+                    <option value="add">Add selected subscriptions (keep existing)</option>
+                    <option value="set">Replace all subscriptions with selected</option>
+                    <option value="remove">Remove selected subscriptions</option>
+                </select>
+            </div>
+            <label>Select Subscriptions</label>
+            <div id="subsModalChecks" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;"></div>
+            <div class="btn-row pasa-pasi-row" style="margin-top:18px;">
+                <button class="btn btn-ghost" onclick="closeSubsModal()">Cancel</button>
+                <button class="btn btn-pri" id="subsModalSaveBtn" onclick="saveSubsModal()">Save</button>
+            </div>
         </div>
     </div>
 
@@ -1283,6 +1425,56 @@ token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</sp
         </div>
     </div>
 
+    <!-- ADMIN AUTH MODAL (Setup E1 / Login) -->
+    <div class="modal-overlay" id="adminAuthModal">
+        <div class="modal" style="width:min(410px,94vw);">
+            <div class="m-icon" style="color:var(--green);border-color:rgba(105,240,174,0.3);background:rgba(105,240,174,0.08);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3 id="adminAuthTitle">Admin Login</h3>
+            <p id="adminAuthDesc">Enter your Admin ID and Password for this sheet.</p>
+            <label>Admin ID</label>
+            <input id="adminAuthId" type="text" placeholder="e.g., admin" autocomplete="username">
+            <label>Password</label>
+            <input id="adminAuthPass" type="password" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitAdminAuth()">
+            <div id="adminAuthPassConfirmWrap" style="display:none;">
+                <label>Confirm Password</label>
+                <input id="adminAuthPassConfirm" type="password" placeholder="Re-enter password" onkeydown="if(event.key==='Enter')submitAdminAuth()">
+            </div>
+            <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin-top:12px;text-transform:none;letter-spacing:0;font-size:12px;color:#bbb;">
+                <input type="checkbox" id="adminAuthRemember" checked>
+                Remember encrypted login in this browser
+            </label>
+            <div id="adminAuthErr" style="color:var(--red);font-size:12px;margin-top:10px;text-align:center;"></div>
+            <div class="btn-row pasa-pasi-row" style="margin-top:18px;">
+                <button class="btn btn-ghost" onclick="cancelAdminAuth()">Cancel</button>
+                <button class="btn btn-pri" id="adminAuthSubmitBtn" onclick="submitAdminAuth()">Login</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHANGE ADMIN CREDENTIALS MODAL -->
+    <div class="modal-overlay" id="changeAdminModal" onclick="if(event.target===this)closeChangeAdminModal()">
+        <div class="modal" style="width:min(410px,94vw);">
+            <div class="m-icon" style="color:var(--amber);border-color:rgba(245,166,35,0.3);background:rgba(245,166,35,0.08);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3>Change Admin Credentials</h3>
+            <p>Update the Admin ID and Password for this database.</p>
+            <label>Current Password</label>
+            <input id="chgAdminCurPass" type="password" placeholder="Current password">
+            <label>New Admin ID</label>
+            <input id="chgAdminNewId" type="text" placeholder="Leave blank to keep current">
+            <label>New Password</label>
+            <input id="chgAdminNewPass" type="password" placeholder="At least 4 characters">
+            <div id="chgAdminErr" style="color:var(--red);font-size:12px;margin-top:10px;text-align:center;"></div>
+            <div class="btn-row pasa-pasi-row" style="margin-top:18px;">
+                <button class="btn btn-ghost" onclick="closeChangeAdminModal()">Cancel</button>
+                <button class="btn btn-pri" id="chgAdminBtn" onclick="submitChangeAdmin()">Update</button>
+            </div>
+        </div>
+    </div>
+
     <!-- INFO MODAL -->
     <div class="modal-overlay" id="infoModal" onclick="if(event.target===this)closeInfoModal()">
         <div class="modal">
@@ -1310,6 +1502,7 @@ token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</sp
         <button id="cmUnbanBtn" style="color:var(--green);display:none;" onclick="doUnban(contextMenuKey);closeMenus();"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>Unban Key</button>
         <button id="cmBanBtn" style="color:var(--red);" onclick="doBan(contextMenuKey);closeMenus();"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>Ban Key</button>
         <button onclick="var r=CURRENT_LICENSES.find(function(x){return x.key===contextMenuKey});showDetailModal('Edit License Note',contextMenuKey,r?(r.note||''):'',true);closeMenus();"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit Note</button>
+        <button onclick="openSubsModal(contextMenuKey);closeMenus();"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Edit Subs</button>
         <button onclick="openExpiryModal(contextMenuKey);closeMenus();"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Edit Expiry</button>
         <button onclick="doReset(contextMenuKey);closeMenus();"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Reset Bind</button>
         <button class="delete-btn" onclick="doDelete(contextMenuKey);closeMenus();"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete Key</button>
@@ -1319,12 +1512,189 @@ token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</sp
 
     <script>
         var SID = localStorage.getItem('sid') || '';
+        var AUTH_TOKEN = '';
+        var ADMIN_ID = '';
+        var ADMIN_AUTH_MODE = 'login'; // 'login' | 'setup'
+        var API_SIG_SECRET = 'AL0NE_AUTH_V4_SIG_9f3c7e1a8b2d4065c8e1a9f4b7d2038e';
+        var LS_ENC_KEY = 'AL0NE_LS_V4_KEY_4c8b1e9d7a2f6053';
         var OTP_URL = '';
         var NOTI_URL = '';
         var CURRENT_LICENSES = [];
         var CREATE_MODE = 'single';
         var EDIT_EXPIRY_KEY = '';
+        var LINKS_LIST = [];
+        var SELECTED_LINK_NAME = '';
+        var EDITING_LINK_OLD_NAME = '';
+        var UPLOADS_LIST = [];
+        var SELECTED_UPLOAD_NAME = '';
+        var REPLACE_UPLOAD_NAME = '';
+        var UPLOAD_ABORTED = false;
+        var ACTIVE_UPLOAD_ID = '';
+        var SUBS_LIST = [];
+        var SELECTED_SUB_NAME = '';
+        var EDITING_SUB_OLD_NAME = '';
+        var SUBS_MODAL_MODE = 'single'; // 'single' | 'bulk'
+        var SUBS_MODAL_KEY = '';
         initGlobals();
+
+        // === Pure-JS SHA-256 + ENC1: Stream Cipher (works on file:// & https://) ===
+        var AloneCrypto = (function () {
+            var K = [
+                0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+                0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+                0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+                0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+                0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+                0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+                0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+                0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+            ];
+            function rrot(x, n) { return (x >>> n) | (x << (32 - n)); }
+            function sha256Bytes(bytes) {
+                var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+                var l = bytes.length;
+                var msg = new Uint8Array(((l + 9 + 63) >> 6) << 6);
+                msg.set(bytes);
+                msg[l] = 0x80;
+                var bitLen = l * 8;
+                var dv = new DataView(msg.buffer);
+                dv.setUint32(msg.length - 4, bitLen >>> 0, false);
+                dv.setUint32(msg.length - 8, Math.floor(bitLen / 4294967296), false);
+                var w = new Uint32Array(64);
+                for (var i = 0; i < msg.length; i += 64) {
+                    for (var j = 0; j < 16; j++) w[j] = dv.getUint32(i + j * 4, false);
+                    for (var j = 16; j < 64; j++) {
+                        var s0 = rrot(w[j-15],7) ^ rrot(w[j-15],18) ^ (w[j-15] >>> 3);
+                        var s1 = rrot(w[j-2],17) ^ rrot(w[j-2],19) ^ (w[j-2] >>> 10);
+                        w[j] = (w[j-16] + s0 + w[j-7] + s1) >>> 0;
+                    }
+                    var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+                    for (var j = 0; j < 64; j++) {
+                        var S1 = rrot(e,6) ^ rrot(e,11) ^ rrot(e,25);
+                        var ch = (e & f) ^ ((~e) & g);
+                        var t1 = (h + S1 + ch + K[j] + w[j]) >>> 0;
+                        var S0 = rrot(a,2) ^ rrot(a,13) ^ rrot(a,22);
+                        var maj = (a & b) ^ (a & c) ^ (b & c);
+                        var t2 = (S0 + maj) >>> 0;
+                        h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+                    }
+                    H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+                    H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+                }
+                var out = new Uint8Array(32);
+                var odv = new DataView(out.buffer);
+                for (var i = 0; i < 8; i++) odv.setUint32(i * 4, H[i], false);
+                return out;
+            }
+            function utf8ToBytes(str) { return new TextEncoder().encode(String(str)); }
+            function bytesToUtf8(bytes) { return new TextDecoder().decode(bytes); }
+            function bytesToHex(bytes) {
+                var s = '';
+                for (var i = 0; i < bytes.length; i++) s += ('0' + bytes[i].toString(16)).slice(-2);
+                return s;
+            }
+            function sha256Hex(str) { return bytesToHex(sha256Bytes(utf8ToBytes(str))); }
+            function bytesToB64(bytes) {
+                var bin = '';
+                var chunk = 0x8000;
+                for (var i = 0; i < bytes.length; i += chunk) {
+                    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+                }
+                return btoa(bin);
+            }
+            function b64ToBytes(b64) {
+                var bin = atob(String(b64));
+                var out = new Uint8Array(bin.length);
+                for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+                return out;
+            }
+            function randBytes(len) {
+                var out = new Uint8Array(len);
+                if (window.crypto && crypto.getRandomValues) {
+                    crypto.getRandomValues(out);
+                } else {
+                    for (var i = 0; i < len; i++) out[i] = Math.floor(Math.random() * 256);
+                }
+                return out;
+            }
+            function xorCtr(data, key) {
+                var out = new Uint8Array(data.length);
+                var inp = new Uint8Array(key.length + 4);
+                inp.set(key);
+                var ks = null, blockIdx = -1;
+                for (var i = 0; i < data.length; i++) {
+                    var needed = i >>> 5;
+                    if (needed !== blockIdx) {
+                        blockIdx = needed;
+                        inp[key.length] = (blockIdx >>> 24) & 0xff;
+                        inp[key.length + 1] = (blockIdx >>> 16) & 0xff;
+                        inp[key.length + 2] = (blockIdx >>> 8) & 0xff;
+                        inp[key.length + 3] = blockIdx & 0xff;
+                        ks = sha256Bytes(inp);
+                    }
+                    out[i] = data[i] ^ ks[i & 31];
+                }
+                return out;
+            }
+            function concat(a, b) {
+                var c = new Uint8Array(a.length + b.length);
+                c.set(a, 0); c.set(b, a.length);
+                return c;
+            }
+            function encryptBytes(plainBytes, passphrase) {
+                var iv = randBytes(16);
+                var key = sha256Bytes(concat(utf8ToBytes(passphrase), iv));
+                var cipher = xorCtr(plainBytes, key);
+                return 'ENC1:' + bytesToB64(concat(iv, cipher));
+            }
+            function decryptBytes(encStr, passphrase) {
+                if (!encStr || encStr.indexOf('ENC1:') !== 0) return null;
+                try {
+                    var raw = b64ToBytes(encStr.slice(5));
+                    if (raw.length < 16) return null;
+                    var iv = raw.subarray(0, 16);
+                    var cipher = raw.subarray(16);
+                    var key = sha256Bytes(concat(utf8ToBytes(passphrase), iv));
+                    return xorCtr(cipher, key);
+                } catch (e) { return null; }
+            }
+            function encryptStr(str, passphrase) { return encryptBytes(utf8ToBytes(str), passphrase); }
+            function decryptStr(encStr, passphrase) {
+                var b = decryptBytes(encStr, passphrase);
+                return b ? bytesToUtf8(b) : null;
+            }
+            function signClient(action, sid) {
+                var ts = String(Math.floor(Date.now() / 1000));
+                var nonce = bytesToHex(randBytes(8));
+                var sig = sha256Hex(API_SIG_SECRET + '|' + action + '|' + sid + '|' + ts + '|' + nonce);
+                var tkey = sha256Hex(API_SIG_SECRET + '|RESP|' + sid + '|' + nonce);
+                return { ts: ts, nonce: nonce, sig: sig, tkey: tkey };
+            }
+            return { sha256Hex: sha256Hex, encryptBytes: encryptBytes, decryptBytes: decryptBytes, encryptStr: encryptStr, decryptStr: decryptStr, bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, signClient: signClient };
+        })();
+
+        // === Encrypted Local Storage for Admin Credentials per Sheet ===
+        var CredStore = {
+            _key: function (sid) { return 'alone_cred_' + AloneCrypto.sha256Hex(sid).slice(0, 16); },
+            save: function (sid, adminId, password, token) {
+                try {
+                    var data = JSON.stringify({ admin_id: adminId, password: password, token: token || '', savedAt: Date.now() });
+                    var enc = AloneCrypto.encryptStr(data, LS_ENC_KEY + '|' + sid);
+                    localStorage.setItem(this._key(sid), enc);
+                } catch (e) {}
+            },
+            load: function (sid) {
+                try {
+                    var enc = localStorage.getItem(this._key(sid));
+                    if (!enc) return null;
+                    var dec = AloneCrypto.decryptStr(enc, LS_ENC_KEY + '|' + sid);
+                    return dec ? JSON.parse(dec) : null;
+                } catch (e) { return null; }
+            },
+            clear: function (sid) {
+                try { localStorage.removeItem(this._key(sid)); } catch (e) {}
+            }
+        };
 
         // --- Render Wave Stat Cards (index (2).html style) ---
         (function initStatCards() {
@@ -1504,8 +1874,9 @@ token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</sp
             attempt = attempt || 0;
             params = params || {};
             var payload = Object.assign({ action: action, sheet_id: SID }, params);
+            if (AUTH_TOKEN && !payload.auth_token) payload.auth_token = AUTH_TOKEN;
             var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-            var timer = controller ? setTimeout(function () { controller.abort(); }, 25000) : null;
+            var timer = controller ? setTimeout(function () { controller.abort(); }, 30000) : null;
 
             fetch(API, {
                 method: 'POST',
@@ -1519,8 +1890,16 @@ token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</sp
                 return res.text();
             }).then(function (txt) {
                 var data = JSON.parse(txt);
+                if (data && data.require_login && action !== 'adminLogin' && action !== 'setupAdmin' && action !== 'checkAdmin' && action !== 'bootstrapDashboard') {
+                    AUTH_TOKEN = '';
+                    openAdminAuthModal('login', 'Session expired. Please login again.');
+                    cb(data);
+                    return;
+                }
                 if (data && !data.success && (data.error === 'Action target invalid' || data.error === 'Unknown system action request')) {
-                    jsonpRequest(action, params, function (r) {
+                    var jpParams = Object.assign({}, params);
+                    if (AUTH_TOKEN && !jpParams.auth_token) jpParams.auth_token = AUTH_TOKEN;
+                    jsonpRequest(action, jpParams, function (r) {
                         if (r && r.sheetName && SID) SheetDB.save({ id: SID, name: r.sheetName, lastUsed: Date.now() });
                         cb(r);
                     });
@@ -1535,13 +1914,262 @@ token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</sp
                 if (attempt < 2) {
                     setTimeout(function () { apiCall(action, params, cb, attempt + 1); }, 800 * (attempt + 1));
                 } else {
-                    // Fallback to JSONP on final attempt
-                    jsonpRequest(action, params, function (r) {
+                    var jpParams = Object.assign({}, params);
+                    if (AUTH_TOKEN && !jpParams.auth_token) jpParams.auth_token = AUTH_TOKEN;
+                    jsonpRequest(action, jpParams, function (r) {
                         if (r && r.sheetName && SID) SheetDB.save({ id: SID, name: r.sheetName, lastUsed: Date.now() });
                         cb(r);
                     });
                 }
             });
+        }
+
+        // Encrypted POST helper for setupAdmin / adminLogin
+        function apiEncryptedPost(action, secretBodyObj, cb) {
+            var s = AloneCrypto.signClient(action, SID);
+            var encReq = AloneCrypto.encryptStr(JSON.stringify(secretBodyObj), s.tkey);
+            var payload = {
+                action: action,
+                sheet_id: SID,
+                ts: s.ts,
+                nonce: s.nonce,
+                sig: s.sig,
+                enc_req: encReq,
+                enc_resp: true
+            };
+            fetch(API, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                if (data && data.enc) {
+                    var dec = AloneCrypto.decryptStr(data.enc, s.tkey);
+                    if (dec) {
+                        try { cb(JSON.parse(dec)); return; } catch (e) {}
+                    }
+                }
+                cb(data);
+            }).catch(function (err) {
+                cb({ success: false, error: 'Network error: ' + err.message });
+            });
+        }
+
+        function updateAdminIdUI() {
+            var el = document.getElementById('settingsAdminIdDisplay');
+            if (el) el.textContent = ADMIN_ID || 'Not logged in';
+        }
+
+        function openAdminAuthModal(mode, errMsg) {
+            ADMIN_AUTH_MODE = mode || 'login';
+            var isSetup = ADMIN_AUTH_MODE === 'setup';
+            document.getElementById('adminAuthTitle').textContent = isSetup ? 'Set Admin ID & Password' : 'Admin Login';
+            document.getElementById('adminAuthDesc').textContent = isSetup
+                ? 'This sheet has no admin password yet. Create one now to protect your database.'
+                : 'Enter your Admin ID and Password to unlock this sheet.';
+            document.getElementById('adminAuthPassConfirmWrap').style.display = isSetup ? 'block' : 'none';
+            document.getElementById('adminAuthSubmitBtn').textContent = isSetup ? 'Set Admin & Connect' : 'Login';
+            document.getElementById('adminAuthErr').textContent = errMsg || '';
+            document.getElementById('adminAuthPass').value = '';
+            document.getElementById('adminAuthPassConfirm').value = '';
+            var saved = SID ? CredStore.load(SID) : null;
+            if (!isSetup && saved && saved.admin_id) document.getElementById('adminAuthId').value = saved.admin_id;
+            else if (isSetup) document.getElementById('adminAuthId').value = '';
+            document.getElementById('adminAuthModal').classList.add('show');
+            setTimeout(function () { document.getElementById(document.getElementById('adminAuthId').value ? 'adminAuthPass' : 'adminAuthId').focus(); }, 60);
+        }
+
+        function cancelAdminAuth() {
+            document.getElementById('adminAuthModal').classList.remove('show');
+        }
+
+        function submitAdminAuth() {
+            var id = document.getElementById('adminAuthId').value.trim();
+            var pw = document.getElementById('adminAuthPass').value;
+            var pw2 = document.getElementById('adminAuthPassConfirm').value;
+            var rem = document.getElementById('adminAuthRemember').checked;
+            var errEl = document.getElementById('adminAuthErr');
+            var btn = document.getElementById('adminAuthSubmitBtn');
+            errEl.textContent = '';
+
+            if (id.length < 2) { errEl.textContent = 'Admin ID must be at least 2 characters.'; return; }
+            if (pw.length < 4) { errEl.textContent = 'Password must be at least 4 characters.'; return; }
+            if (ADMIN_AUTH_MODE === 'setup' && pw !== pw2) { errEl.textContent = 'Passwords do not match.'; return; }
+
+            btn.disabled = true;
+            btn.textContent = ADMIN_AUTH_MODE === 'setup' ? 'Setting up...' : 'Verifying...';
+            var act = ADMIN_AUTH_MODE === 'setup' ? 'setupAdmin' : 'adminLogin';
+            apiEncryptedPost(act, { admin_id: id, password: pw }, function (r) {
+                btn.disabled = false;
+                btn.textContent = ADMIN_AUTH_MODE === 'setup' ? 'Set Admin & Connect' : 'Login';
+                if (!r || !r.success) {
+                    if (r && r.require_setup) { openAdminAuthModal('setup', ''); return; }
+                    if (r && r.require_login) { openAdminAuthModal('login', r.error || ''); return; }
+                    errEl.textContent = (r && r.error) || 'Authentication failed.';
+                    return;
+                }
+                AUTH_TOKEN = r.token;
+                ADMIN_ID = r.admin_id || id;
+                if (rem) CredStore.save(SID, ADMIN_ID, pw, AUTH_TOKEN);
+                else CredStore.clear(SID);
+                if (r.sheetName) SheetDB.save({ id: SID, name: r.sheetName, lastUsed: Date.now() });
+                document.getElementById('adminAuthModal').classList.remove('show');
+                updateAdminIdUI();
+                toast(ADMIN_AUTH_MODE === 'setup' ? 'Admin configured & connected!' : 'Logged in successfully.', 'success');
+                loadAuthenticatedDashboard();
+            });
+        }
+
+        function applyBootstrapData(r) {
+            if (r.sheetName) SheetDB.save({ id: SID, name: r.sheetName, lastUsed: Date.now() });
+            if (r.admin_id) ADMIN_ID = r.admin_id;
+            updateActiveSheetLabels();
+            updateAdminIdUI();
+            document.getElementById('noSidMsg').style.display = 'none';
+            document.querySelector('#tab-dashboard table').style.display = '';
+            CURRENT_LICENSES = r.licenses || [];
+            render(CURRENT_LICENSES);
+            var vd = document.getElementById('settingsVersionDisplay');
+            if (vd) vd.textContent = r.version || 'Not Set';
+            LINKS_LIST = r.links || [];
+            renderLinksList();
+            UPLOADS_LIST = r.uploads || [];
+            renderUploadsList();
+            SUBS_LIST = r.subscriptions || [];
+            renderSubsList();
+            renderCreateSubsChecks();
+        }
+
+        function ensureAdminSession(sid, onReady) {
+            if (!sid) return;
+            var saved = CredStore.load(sid);
+            // Fast path: if we already have an encrypted cached token, load EVERYTHING in 1 single request!
+            if (saved && saved.token) {
+                AUTH_TOKEN = saved.token;
+                ADMIN_ID = saved.admin_id || '';
+                document.getElementById('noSidMsg').style.display = 'none';
+                document.querySelector('#tab-dashboard table').style.display = '';
+                skeleton();
+                apiCall('bootstrapDashboard', { sheet_id: sid, auth_token: saved.token }, function (r) {
+                    if (r && r.success) {
+                        applyBootstrapData(r);
+                        return;
+                    }
+                    // Token expired -> silently re-auth with encrypted saved password if present
+                    if (saved.admin_id && saved.password) {
+                        apiEncryptedPost('adminLogin', { admin_id: saved.admin_id, password: saved.password }, function (lr) {
+                            if (lr && lr.success) {
+                                AUTH_TOKEN = lr.token;
+                                ADMIN_ID = lr.admin_id || saved.admin_id;
+                                CredStore.save(sid, ADMIN_ID, saved.password, AUTH_TOKEN);
+                                updateAdminIdUI();
+                                if (onReady) onReady();
+                            } else {
+                                CredStore.clear(sid);
+                                openAdminAuthModal('login', '');
+                            }
+                        });
+                    } else {
+                        openAdminAuthModal('login', '');
+                    }
+                });
+                return;
+            }
+
+            AUTH_TOKEN = '';
+            ADMIN_ID = '';
+            updateAdminIdUI();
+            apiCall('checkAdmin', { sheet_id: sid }, function (r) {
+                if (!r || !r.success) {
+                    toast((r && r.error) || 'Could not reach sheet.', 'error');
+                    return;
+                }
+                if (r.sheetName) SheetDB.save({ id: sid, name: r.sheetName, lastUsed: Date.now() });
+                if (!r.adminSet) {
+                    openAdminAuthModal('setup', '');
+                    return;
+                }
+                if (saved && saved.admin_id && saved.password) {
+                    apiEncryptedPost('adminLogin', { admin_id: saved.admin_id, password: saved.password }, function (lr) {
+                        if (lr && lr.success) {
+                            AUTH_TOKEN = lr.token;
+                            ADMIN_ID = lr.admin_id || saved.admin_id;
+                            CredStore.save(sid, ADMIN_ID, saved.password, AUTH_TOKEN);
+                            updateAdminIdUI();
+                            if (onReady) onReady();
+                        } else {
+                            CredStore.clear(sid);
+                            openAdminAuthModal('login', '');
+                        }
+                    });
+                } else {
+                    openAdminAuthModal('login', '');
+                }
+            });
+        }
+
+        function loadAuthenticatedDashboard() {
+            document.getElementById('noSidMsg').style.display = 'none';
+            document.querySelector('#tab-dashboard table').style.display = '';
+            updateActiveSheetLabels();
+            updateAdminIdUI();
+            skeleton();
+            apiCall('bootstrapDashboard', {}, function (r) {
+                if (r && r.success) {
+                    applyBootstrapData(r);
+                } else {
+                    refresh();
+                    fetchVersion();
+                    loadCustomLinks();
+                    loadUploadsList();
+                }
+            });
+        }
+
+        function openChangeAdminModal() {
+            if (!SID || !AUTH_TOKEN) return toast('Please login first.', 'error');
+            document.getElementById('chgAdminCurPass').value = '';
+            document.getElementById('chgAdminNewId').value = ADMIN_ID || '';
+            document.getElementById('chgAdminNewPass').value = '';
+            document.getElementById('chgAdminErr').textContent = '';
+            document.getElementById('changeAdminModal').classList.add('show');
+        }
+        function closeChangeAdminModal() { document.getElementById('changeAdminModal').classList.remove('show'); }
+        function submitChangeAdmin() {
+            var cur = document.getElementById('chgAdminCurPass').value;
+            var nid = document.getElementById('chgAdminNewId').value.trim();
+            var npw = document.getElementById('chgAdminNewPass').value;
+            var errEl = document.getElementById('chgAdminErr');
+            errEl.textContent = '';
+            if (!cur) { errEl.textContent = 'Current password required.'; return; }
+            if (npw.length < 4) { errEl.textContent = 'New password must be at least 4 characters.'; return; }
+            var btn = document.getElementById('chgAdminBtn');
+            btn.disabled = true;
+            apiCall('changeAdminCreds', { current_password: cur, new_admin_id: nid, new_password: npw }, function (r) {
+                btn.disabled = false;
+                if (!r || !r.success) { errEl.textContent = (r && r.error) || 'Failed to update.'; return; }
+                AUTH_TOKEN = r.token;
+                ADMIN_ID = r.admin_id || nid || ADMIN_ID;
+                CredStore.save(SID, ADMIN_ID, npw, AUTH_TOKEN);
+                updateAdminIdUI();
+                closeChangeAdminModal();
+                toast('Admin credentials updated.', 'success');
+            });
+        }
+        function logoutCurrentSheet() {
+            if (!SID) return;
+            CredStore.clear(SID);
+            AUTH_TOKEN = '';
+            ADMIN_ID = '';
+            CURRENT_LICENSES = [];
+            LINKS_LIST = [];
+            UPLOADS_LIST = [];
+            updateAdminIdUI();
+            render([]);
+            renderLinksList();
+            renderUploadsList();
+            toast('Logged out & cleared saved login.', 'success');
+            openAdminAuthModal('login', '');
         }
 
         // --- Context & Action Menus ---
@@ -1637,11 +2265,12 @@ token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</sp
                 updateActiveSheetLabels();
                 document.getElementById('settingsSidInput').value = '';
                 if (SID) {
-                    document.getElementById('noSidMsg').style.display = 'none';
-                    document.querySelector('#tab-dashboard table').style.display = '';
                     switchTab('dashboard');
-                    refresh();
-                    fetchVersion();
+                    if (AUTH_TOKEN) {
+                        loadAuthenticatedDashboard();
+                    } else {
+                        ensureAdminSession(SID, loadAuthenticatedDashboard);
+                    }
                 } else {
                     document.getElementById('noSidMsg').style.display = 'block';
                     document.querySelector('#tab-dashboard table').style.display = 'none';
@@ -1684,16 +2313,10 @@ token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</sp
         }
 
         // --- Settings API ---
-        function setLinkDisplay(elId, value) {
-            var el = document.getElementById(elId);
-            if (el) el.textContent = value ? '*'.repeat(Math.min(value.length, 36)) : 'Not Set';
-        }
         function fetchVersion() {
             apiCall('getVersion', {}, function (r) {
                 if (r.success) {
                     document.getElementById('settingsVersionDisplay').textContent = r.version || 'Not Set';
-                    setLinkDisplay('settingsLinksPrefixDisplay', r.linksPrefix);
-                    setLinkDisplay('settingsSetupLinkDisplay', r.setupLink);
                 }
             });
         }
@@ -1708,27 +2331,568 @@ token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</sp
                 } else toast(r.error || 'Failed', 'error');
             });
         }
-        function setLinksPrefix() {
-            var v = document.getElementById('settingsLinksPrefixInput').value.trim();
-            if (!v) return toast('Links prefix cannot be empty.', 'error');
-            apiCall('setLinksPrefix', { linksPrefix: v }, function (r) {
-                if (r.success) {
-                    toast('Links Prefix updated.', 'success');
-                    setLinkDisplay('settingsLinksPrefixDisplay', r.linksPrefix);
-                    document.getElementById('settingsLinksPrefixInput').value = '';
-                } else toast(r.error || 'Failed', 'error');
+
+        // === SUBSCRIPTIONS SYSTEM ===
+        function renderSubsList() {
+            var box = document.getElementById('subsListContainer');
+            var bar = document.getElementById('subSelectionBar');
+            if (!box) return;
+            if (!SUBS_LIST.length) {
+                box.innerHTML = '<div style="font-size:12px;color:#666;">No subscriptions created yet.</div>';
+                if (bar) bar.style.display = 'none';
+                return;
+            }
+            box.innerHTML = SUBS_LIST.map(function (name) {
+                var sel = name === SELECTED_SUB_NAME;
+                return '<button type="button" onclick="selectSub(\'' + js(name) + '\')" style="height:30px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid ' + (sel ? 'rgba(105,240,174,0.55)' : '#2e2e2e') + ';background:' + (sel ? 'rgba(105,240,174,0.12)' : '#121212') + ';color:' + (sel ? 'var(--green)' : '#ddd') + ';">' + esc(name) + '</button>';
+            }).join('');
+            if (bar) {
+                bar.style.display = SELECTED_SUB_NAME ? 'flex' : 'none';
+                var lbl = document.getElementById('subSelectedLabel');
+                if (lbl) lbl.textContent = 'Selected: ' + SELECTED_SUB_NAME;
+            }
+        }
+        function selectSub(name) {
+            SELECTED_SUB_NAME = (SELECTED_SUB_NAME === name) ? '' : name;
+            renderSubsList();
+        }
+        function cancelSubSelection() {
+            SELECTED_SUB_NAME = '';
+            renderSubsList();
+        }
+        function startRenameSub() {
+            if (!SELECTED_SUB_NAME) return;
+            EDITING_SUB_OLD_NAME = SELECTED_SUB_NAME;
+            document.getElementById('subNameInput').value = SELECTED_SUB_NAME;
+            document.getElementById('subSaveBtn').textContent = 'Save Rename';
+            document.getElementById('subCancelBtn').style.display = 'inline-flex';
+            document.getElementById('subNameInput').focus();
+        }
+        function cancelSubEdit() {
+            EDITING_SUB_OLD_NAME = '';
+            document.getElementById('subNameInput').value = '';
+            document.getElementById('subSaveBtn').textContent = 'Add Sub';
+            document.getElementById('subCancelBtn').style.display = 'none';
+        }
+        function saveSubscriptionItem() {
+            var name = document.getElementById('subNameInput').value.trim();
+            if (!name) return toast('Enter a subscription name.', 'error');
+            var btn = document.getElementById('subSaveBtn');
+            btn.disabled = true;
+            apiCall('saveSubscription', { name: name, old_name: EDITING_SUB_OLD_NAME }, function (r) {
+                btn.disabled = false;
+                if (!r || !r.success) return toast((r && r.error) || 'Failed.', 'error');
+                var oldN = EDITING_SUB_OLD_NAME;
+                SUBS_LIST = r.subscriptions || [];
+                if (oldN) {
+                    CURRENT_LICENSES.forEach(function (u) {
+                        if (Array.isArray(u.subs)) {
+                            u.subs = u.subs.map(function (s) { return s.toLowerCase() === oldN.toLowerCase() ? name : s; });
+                        }
+                    });
+                    render(CURRENT_LICENSES);
+                }
+                cancelSubEdit();
+                SELECTED_SUB_NAME = '';
+                renderSubsList();
+                renderCreateSubsChecks();
+                toast(r.renamed ? 'Subscription renamed.' : 'Subscription added.', 'success');
             });
         }
-        function setSetupLink() {
-            var v = document.getElementById('settingsSetupLinkInput').value.trim();
-            if (!v) return toast('Setup link cannot be empty.', 'error');
-            apiCall('setSetupLink', { setupLink: v }, function (r) {
-                if (r.success) {
-                    toast('Setup Link updated.', 'success');
-                    setLinkDisplay('settingsSetupLinkDisplay', r.setupLink);
-                    document.getElementById('settingsSetupLinkInput').value = '';
-                } else toast(r.error || 'Failed', 'error');
+        function deleteSelectedSub() {
+            if (!SELECTED_SUB_NAME) return;
+            var target = SELECTED_SUB_NAME;
+            showConfirm('Delete Subscription', 'Delete "' + target + '" and remove it from all keys?', 'Delete', function () {
+                apiCall('deleteSubscription', { name: target }, function (r) {
+                    if (!r || !r.success) return toast((r && r.error) || 'Failed.', 'error');
+                    SUBS_LIST = r.subscriptions || [];
+                    CURRENT_LICENSES.forEach(function (u) {
+                        if (Array.isArray(u.subs)) {
+                            u.subs = u.subs.filter(function (s) { return s.toLowerCase() !== target.toLowerCase(); });
+                        }
+                    });
+                    SELECTED_SUB_NAME = '';
+                    if (EDITING_SUB_OLD_NAME === target) cancelSubEdit();
+                    renderSubsList();
+                    renderCreateSubsChecks();
+                    render(CURRENT_LICENSES);
+                    toast('Subscription deleted.', 'success');
+                });
             });
+        }
+        function renderCreateSubsChecks() {
+            var wrap = document.getElementById('cuSubsWrap');
+            var box = document.getElementById('cuSubsChecks');
+            if (!wrap || !box) return;
+            if (!SUBS_LIST.length) { wrap.style.display = 'none'; box.innerHTML = ''; return; }
+            wrap.style.display = 'block';
+            box.innerHTML = SUBS_LIST.map(function (s) {
+                return '<label style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;border:1px solid #2e2e2e;background:#121212;cursor:pointer;margin:0;text-transform:none;letter-spacing:0;font-size:12px;color:#ddd;">' +
+                    '<input type="checkbox" class="cu-sub-chk" value="' + esc(s) + '"> ' + esc(s) + '</label>';
+            }).join('');
+        }
+        function openSubsModal(key) {
+            if (!SUBS_LIST.length) return toast('Create a subscription in Settings first.', 'error');
+            var u = CURRENT_LICENSES.find(function (x) { return x.key === key; });
+            var cur = (u && Array.isArray(u.subs)) ? u.subs.map(function (s) { return s.toLowerCase(); }) : [];
+            SUBS_MODAL_MODE = 'single';
+            SUBS_MODAL_KEY = key;
+            document.getElementById('subsModalTitle').textContent = 'Edit Subscriptions';
+            document.getElementById('subsModalTarget').textContent = key;
+            document.getElementById('subsBulkModeWrap').style.display = 'none';
+            document.getElementById('subsModalChecks').innerHTML = SUBS_LIST.map(function (s) {
+                var chk = cur.indexOf(s.toLowerCase()) !== -1 ? ' checked' : '';
+                return '<label style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid #2e2e2e;background:#121212;cursor:pointer;margin:0;text-transform:none;letter-spacing:0;font-size:12.5px;color:#ddd;">' +
+                    '<input type="checkbox" class="modal-sub-chk" value="' + esc(s) + '"' + chk + '> ' + esc(s) + '</label>';
+            }).join('');
+            document.getElementById('subsModal').classList.add('show');
+        }
+        function openBulkSubsModal() {
+            var keys = Object.keys(SELECTED_KEYS);
+            if (!keys.length) return;
+            if (!SUBS_LIST.length) return toast('Create a subscription in Settings first.', 'error');
+            SUBS_MODAL_MODE = 'bulk';
+            SUBS_MODAL_KEY = '';
+            document.getElementById('subsModalTitle').textContent = 'Bulk Edit Subscriptions';
+            document.getElementById('subsModalTarget').textContent = keys.length + ' selected key(s)';
+            document.getElementById('subsBulkModeWrap').style.display = 'block';
+            document.getElementById('subsModalChecks').innerHTML = SUBS_LIST.map(function (s) {
+                return '<label style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid #2e2e2e;background:#121212;cursor:pointer;margin:0;text-transform:none;letter-spacing:0;font-size:12.5px;color:#ddd;">' +
+                    '<input type="checkbox" class="modal-sub-chk" value="' + esc(s) + '"> ' + esc(s) + '</label>';
+            }).join('');
+            document.getElementById('subsModal').classList.add('show');
+        }
+        function closeSubsModal() { document.getElementById('subsModal').classList.remove('show'); }
+        function saveSubsModal() {
+            var picked = [];
+            document.querySelectorAll('.modal-sub-chk:checked').forEach(function (c) { picked.push(c.value); });
+            var btn = document.getElementById('subsModalSaveBtn');
+            btn.disabled = true;
+            if (SUBS_MODAL_MODE === 'single') {
+                var key = SUBS_MODAL_KEY;
+                apiCall('updateSubs', { username: key, subs: picked }, function (r) {
+                    btn.disabled = false;
+                    if (!r || !r.success) return toast((r && r.error) || 'Failed.', 'error');
+                    patchLocalLicense(key, function (u) { u.subs = r.subs || picked; });
+                    closeSubsModal();
+                    toast('Subscriptions updated.', 'success');
+                });
+            } else {
+                var keys = Object.keys(SELECTED_KEYS);
+                var mode = document.getElementById('subsBulkMode').value;
+                apiCall('bulkUpdateSubs', { keys: keys.join(','), subs: picked, mode: mode }, function (r) {
+                    btn.disabled = false;
+                    if (!r || !r.success) return toast((r && r.error) || 'Failed.', 'error');
+                    var map = {};
+                    keys.forEach(function (k) { map[k] = true; });
+                    CURRENT_LICENSES.forEach(function (u) {
+                        if (!map[u.key]) return;
+                        var cur = Array.isArray(u.subs) ? u.subs.slice() : [];
+                        if (mode === 'add') {
+                            picked.forEach(function (s) {
+                                if (!cur.some(function (x) { return x.toLowerCase() === s.toLowerCase(); })) cur.push(s);
+                            });
+                            u.subs = cur;
+                        } else if (mode === 'remove') {
+                            var rem = {};
+                            picked.forEach(function (s) { rem[s.toLowerCase()] = true; });
+                            u.subs = cur.filter(function (s) { return !rem[s.toLowerCase()]; });
+                        } else {
+                            u.subs = picked.slice();
+                        }
+                    });
+                    closeSubsModal();
+                    render(CURRENT_LICENSES);
+                    toast(r.message || 'Subscriptions updated.', 'success');
+                });
+            }
+        }
+
+        // === CUSTOM LINKS LIST ===
+        function loadCustomLinks() {
+            if (!SID || !AUTH_TOKEN) return;
+            apiCall('getLinksList', {}, function (r) {
+                if (r && r.success) {
+                    LINKS_LIST = r.links || [];
+                    renderLinksList();
+                }
+            });
+        }
+        function maskLinkValue(val) {
+            var s = String(val || '');
+            if (!s) return '';
+            if (s.length <= 2) return '*'.repeat(s.length);
+            if (s.length <= 8) return s.slice(0, 1) + '*'.repeat(Math.max(4, s.length - 2)) + s.slice(-1);
+            var start = Math.min(8, Math.floor(s.length * 0.25));
+            var end = Math.min(4, Math.floor(s.length * 0.15));
+            return s.slice(0, start) + '*'.repeat(Math.min(18, Math.max(5, s.length - start - end))) + s.slice(-end);
+        }
+        function renderLinksList() {
+            var box = document.getElementById('linksListContainer');
+            var bar = document.getElementById('linkSelectionBar');
+            if (!box) return;
+            if (!LINKS_LIST.length) {
+                box.innerHTML = '<div style="font-size:12px;color:#666;padding:10px 0;text-align:center;">No custom links added yet.</div>';
+                if (bar) bar.style.display = 'none';
+                return;
+            }
+            box.innerHTML = LINKS_LIST.map(function (it) {
+                var sel = it.name === SELECTED_LINK_NAME;
+                return '<div onclick="selectLink(\'' + js(it.name) + '\')" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;border-radius:8px;cursor:pointer;border:1px solid ' + (sel ? 'rgba(105,240,174,0.5)' : '#262626') + ';background:' + (sel ? 'rgba(105,240,174,0.08)' : '#0c0c0c') + ';transition:.15s;">' +
+                    '<div style="min-width:0;flex:1;">' +
+                    '<div style="font-weight:600;font-size:12.5px;color:#fff;">' + esc(it.name) + '</div>' +
+                    '<div style="font-size:11px;color:#888;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(maskLinkValue(it.url)) + '</div>' +
+                    '</div>' +
+                    '<span style="font-size:10px;color:' + (sel ? 'var(--green)' : '#666') + ';flex-shrink:0;">' + (sel ? 'Selected' : 'Click') + '</span>' +
+                    '</div>';
+            }).join('');
+            if (bar) {
+                bar.style.display = SELECTED_LINK_NAME ? 'flex' : 'none';
+                var lbl = document.getElementById('linkSelectedLabel');
+                if (lbl) lbl.textContent = 'Selected: ' + SELECTED_LINK_NAME;
+            }
+        }
+        function selectLink(name) {
+            SELECTED_LINK_NAME = (SELECTED_LINK_NAME === name) ? '' : name;
+            renderLinksList();
+        }
+        function cancelLinkSelection() {
+            SELECTED_LINK_NAME = '';
+            renderLinksList();
+        }
+        function startReplaceLink() {
+            var it = LINKS_LIST.find(function (x) { return x.name === SELECTED_LINK_NAME; });
+            if (!it) return;
+            EDITING_LINK_OLD_NAME = it.name;
+            document.getElementById('linkNameInput').value = it.name;
+            document.getElementById('linkUrlInput').value = it.url;
+            document.getElementById('linkSaveBtn').textContent = 'Replace Link';
+            document.getElementById('linkCancelBtn').style.display = 'inline-flex';
+            document.getElementById('linkUrlInput').focus();
+        }
+        function cancelLinkEdit() {
+            EDITING_LINK_OLD_NAME = '';
+            document.getElementById('linkNameInput').value = '';
+            document.getElementById('linkUrlInput').value = '';
+            document.getElementById('linkSaveBtn').textContent = 'Add Link';
+            document.getElementById('linkCancelBtn').style.display = 'none';
+        }
+        function saveCustomLink() {
+            var name = document.getElementById('linkNameInput').value.trim();
+            var url = document.getElementById('linkUrlInput').value.trim();
+            if (!name || !url) return toast('Enter both link name and URL/value.', 'error');
+            var btn = document.getElementById('linkSaveBtn');
+            btn.disabled = true;
+            apiCall('saveLink', { name: name, url: url, old_name: EDITING_LINK_OLD_NAME }, function (r) {
+                btn.disabled = false;
+                if (!r || !r.success) return toast((r && r.error) || 'Failed to save link.', 'error');
+                toast(r.replaced ? 'Link replaced.' : 'Link added (encrypted).', 'success');
+                cancelLinkEdit();
+                SELECTED_LINK_NAME = '';
+                loadCustomLinks();
+            });
+        }
+        function deleteSelectedLink() {
+            if (!SELECTED_LINK_NAME) return;
+            var target = SELECTED_LINK_NAME;
+            showConfirm('Delete Link', 'Permanently delete link "' + target + '"?', 'Delete', function () {
+                apiCall('deleteLink', { name: target }, function (r) {
+                    if (r && r.success) {
+                        toast('Link deleted.', 'success');
+                        SELECTED_LINK_NAME = '';
+                        if (EDITING_LINK_OLD_NAME === target) cancelLinkEdit();
+                        loadCustomLinks();
+                    } else toast((r && r.error) || 'Failed to delete.', 'error');
+                });
+            });
+        }
+
+        // === ENCRYPTED FILE UPLOADS (Chunked to Google Sheet) ===
+        function toggleUploadEncKey() {
+            var on = document.getElementById('uploadEncToggle').checked;
+            document.getElementById('uploadEncKeyWrap').style.display = on ? 'block' : 'none';
+        }
+        function formatFileSize(bytes) {
+            bytes = Number(bytes || 0);
+            if (bytes >= 1048576) return (bytes / 1048576).toFixed(2) + ' MB';
+            if (bytes >= 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return bytes + ' B';
+        }
+        function loadUploadsList() {
+            if (!SID || !AUTH_TOKEN) return;
+            apiCall('getUploadsList', {}, function (r) {
+                if (r && r.success) {
+                    UPLOADS_LIST = r.uploads || [];
+                    renderUploadsList();
+                }
+            });
+        }
+        function renderUploadsList() {
+            var box = document.getElementById('uploadsListContainer');
+            var bar = document.getElementById('uploadSelectionBar');
+            if (!box) return;
+            if (!UPLOADS_LIST.length) {
+                box.innerHTML = '<div style="font-size:12px;color:#666;padding:10px 0;text-align:center;">No files uploaded yet.</div>';
+                if (bar) bar.style.display = 'none';
+                return;
+            }
+            box.innerHTML = UPLOADS_LIST.map(function (it) {
+                var sel = it.name === SELECTED_UPLOAD_NAME;
+                return '<div onclick="selectUpload(\'' + js(it.name) + '\')" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;border-radius:8px;cursor:pointer;border:1px solid ' + (sel ? 'rgba(105,240,174,0.5)' : '#262626') + ';background:' + (sel ? 'rgba(105,240,174,0.08)' : '#0c0c0c') + ';transition:.15s;">' +
+                    '<div style="min-width:0;flex:1;">' +
+                    '<div style="display:flex;align-items:center;gap:7px;">' +
+                    '<span style="font-weight:600;font-size:12.5px;color:#fff;">' + esc(it.name) + '</span>' +
+                    (it.encrypted ? '<span class="tag tag-ok" style="padding:1px 7px;font-size:10px;">Encrypted</span>' : '<span class="tag tag-warn" style="padding:1px 7px;font-size:10px;">Plain</span>') +
+                    '</div>' +
+                    '<div style="font-size:11px;color:#888;margin-top:2px;">' + esc(it.filename || it.name) + ' • ' + formatFileSize(it.size) + (it.updated ? ' • ' + esc(it.updated) : '') + '</div>' +
+                    '</div>' +
+                    '<span style="font-size:10px;color:' + (sel ? 'var(--green)' : '#666') + ';flex-shrink:0;">' + (sel ? 'Selected' : 'Select') + '</span>' +
+                    '</div>';
+            }).join('');
+            if (bar) {
+                bar.style.display = SELECTED_UPLOAD_NAME ? 'flex' : 'none';
+                var lbl = document.getElementById('uploadSelectedLabel');
+                if (lbl) lbl.textContent = 'Selected: ' + SELECTED_UPLOAD_NAME;
+            }
+        }
+        function selectUpload(name) {
+            SELECTED_UPLOAD_NAME = (SELECTED_UPLOAD_NAME === name) ? '' : name;
+            renderUploadsList();
+        }
+        function cancelUploadSelection() {
+            SELECTED_UPLOAD_NAME = '';
+            renderUploadsList();
+        }
+        function startReplaceSelectedUpload() {
+            if (!SELECTED_UPLOAD_NAME) return;
+            REPLACE_UPLOAD_NAME = SELECTED_UPLOAD_NAME;
+            document.getElementById('uploadNameInput').value = REPLACE_UPLOAD_NAME;
+            document.getElementById('uploadReplaceText').textContent = 'Replacing "' + REPLACE_UPLOAD_NAME + '" — pick a new file and upload.';
+            document.getElementById('uploadReplaceBanner').style.display = 'flex';
+            document.getElementById('uploadStartBtn').textContent = 'Replace File';
+            document.getElementById('uploadFileInput').focus();
+        }
+        var UPLOAD_SELECTED_FILE = null;
+        function handleUploadDragOver(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var dz = document.getElementById('uploadDropZone');
+            if (dz) { dz.style.borderColor = 'var(--green)'; dz.style.background = 'rgba(105,240,174,0.06)'; }
+        }
+        function handleUploadDragLeave(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var dz = document.getElementById('uploadDropZone');
+            if (dz) { dz.style.borderColor = '#383838'; dz.style.background = '#0b0b0b'; }
+        }
+        function handleUploadDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            handleUploadDragLeave(e);
+            var files = e.dataTransfer && e.dataTransfer.files;
+            if (files && files[0]) handleUploadFilePicked(files[0]);
+        }
+        function handleUploadFilePicked(file) {
+            if (!file) return;
+            UPLOAD_SELECTED_FILE = file;
+            var lbl = document.getElementById('uploadFilePickedLabel');
+            if (lbl) lbl.innerHTML = '<span style="color:var(--green);font-weight:500;">' + esc(file.name) + '</span> • ' + formatFileSize(file.size);
+            var nameInp = document.getElementById('uploadNameInput');
+            if (nameInp && !REPLACE_UPLOAD_NAME && !nameInp.value.trim()) {
+                nameInp.value = file.name.replace(/\.[^.]+$/, '') || file.name;
+            }
+            var match = UPLOADS_LIST.find(function (u) {
+                return u.filename && u.filename.toLowerCase() === file.name.toLowerCase();
+            });
+            if (match && !REPLACE_UPLOAD_NAME) {
+                showConfirm(
+                    'Replace Existing Upload?',
+                    'A file named "' + file.name + '" is already uploaded as "' + match.name + '" (' + formatFileSize(match.size) + (match.updated ? ', ' + match.updated : '') + '). Do you want to replace it?',
+                    'Replace',
+                    function () {
+                        REPLACE_UPLOAD_NAME = match.name;
+                        SELECTED_UPLOAD_NAME = match.name;
+                        if (nameInp) nameInp.value = match.name;
+                        document.getElementById('uploadReplaceText').textContent = 'Replacing "' + match.name + '" (' + (match.filename || match.name) + ')';
+                        document.getElementById('uploadReplaceBanner').style.display = 'flex';
+                        document.getElementById('uploadStartBtn').textContent = 'Replace File';
+                        renderUploadsList();
+                    }
+                );
+            }
+        }
+        function cancelUploadReplace() {
+            REPLACE_UPLOAD_NAME = '';
+            UPLOAD_SELECTED_FILE = null;
+            document.getElementById('uploadReplaceBanner').style.display = 'none';
+            document.getElementById('uploadStartBtn').textContent = 'Upload File';
+            document.getElementById('uploadFileInput').value = '';
+            var lbl = document.getElementById('uploadFilePickedLabel');
+            if (lbl) lbl.textContent = 'No file selected';
+        }
+        function deleteSelectedUpload() {
+            if (!SELECTED_UPLOAD_NAME) return;
+            var target = SELECTED_UPLOAD_NAME;
+            showConfirm('Delete Upload', 'Permanently delete uploaded file "' + target + '" from sheet?', 'Delete', function () {
+                apiCall('deleteUpload', { name: target }, function (r) {
+                    if (r && r.success) {
+                        toast('Upload deleted.', 'success');
+                        SELECTED_UPLOAD_NAME = '';
+                        if (REPLACE_UPLOAD_NAME === target) cancelUploadReplace();
+                        loadUploadsList();
+                    } else toast((r && r.error) || 'Failed to delete upload.', 'error');
+                });
+            });
+        }
+        function setUploadProgress(pct, label) {
+            document.getElementById('uploadProgressWrap').style.display = 'block';
+            document.getElementById('uploadProgressBar').style.width = pct + '%';
+            document.getElementById('uploadProgressPct').textContent = pct + '%';
+            if (label) document.getElementById('uploadProgressLabel').textContent = label;
+        }
+        function cancelFileUpload() {
+            UPLOAD_ABORTED = true;
+            if (ACTIVE_UPLOAD_ID) {
+                var uid = ACTIVE_UPLOAD_ID;
+                ACTIVE_UPLOAD_ID = '';
+                apiCall('uploadCancel', { upload_id: uid }, function () {});
+            }
+            document.getElementById('uploadStartBtn').disabled = false;
+            document.getElementById('uploadCancelBtn').style.display = 'none';
+            document.getElementById('uploadProgressWrap').style.display = 'none';
+            toast('Upload cancelled.', 'error');
+        }
+        function startFileUpload() {
+            if (!SID || !AUTH_TOKEN) return toast('Connect & login to a sheet first.', 'error');
+            var name = (REPLACE_UPLOAD_NAME || document.getElementById('uploadNameInput').value).trim();
+            var fileInp = document.getElementById('uploadFileInput');
+            var file = UPLOAD_SELECTED_FILE || (fileInp.files && fileInp.files[0]);
+            var encOn = document.getElementById('uploadEncToggle').checked;
+            var encKey = document.getElementById('uploadEncKeyInput').value;
+
+            if (!name) return toast('Enter an upload name.', 'error');
+            if (!file) return toast('Select or drop a file to upload.', 'error');
+            if (encOn && !encKey) return toast('Enter an encryption key (or turn off encryption).', 'error');
+
+            // Warn before overwriting an existing upload with the same name or filename
+            if (!REPLACE_UPLOAD_NAME) {
+                var existing = UPLOADS_LIST.find(function (u) {
+                    return u.name.toLowerCase() === name.toLowerCase() || (u.filename && u.filename.toLowerCase() === file.name.toLowerCase());
+                });
+                if (existing) {
+                    showConfirm(
+                        'Replace Existing Upload?',
+                        '"' + existing.name + '" (' + (existing.filename || existing.name) + ' • ' + formatFileSize(existing.size) + (existing.updated ? ' • ' + existing.updated : '') + ') is already uploaded. Do you want to replace it?',
+                        'Replace',
+                        function () {
+                            REPLACE_UPLOAD_NAME = existing.name;
+                            document.getElementById('uploadNameInput').value = existing.name;
+                            executeFileUpload(existing.name, file, encOn, encKey, fileInp);
+                        }
+                    );
+                    return;
+                }
+            }
+            executeFileUpload(name, file, encOn, encKey, fileInp);
+        }
+        function executeFileUpload(name, file, encOn, encKey, fileInp) {
+
+            UPLOAD_ABORTED = false;
+            document.getElementById('uploadStartBtn').disabled = true;
+            document.getElementById('uploadCancelBtn').style.display = 'inline-flex';
+            setUploadProgress(2, 'Reading & preparing file...');
+
+            var reader = new FileReader();
+            reader.onload = function () {
+                if (UPLOAD_ABORTED) return;
+                var rawBytes = new Uint8Array(reader.result);
+                setUploadProgress(10, encOn ? 'Encrypting file...' : 'Encoding file...');
+                setTimeout(function () {
+                    if (UPLOAD_ABORTED) return;
+                    var encodedStr = encOn
+                        ? AloneCrypto.encryptBytes(rawBytes, encKey)
+                        : AloneCrypto.bytesToB64(rawBytes);
+
+                    var CELL_CHUNK = 48000;
+                    var BATCH_CHUNKS = 35; // ~1.68 MB per POST request (1 request for files <= ~1.25 MB raw)
+                    var allChunks = [];
+                    for (var pos = 0; pos < encodedStr.length; pos += CELL_CHUNK) {
+                        allChunks.push(encodedStr.slice(pos, pos + CELL_CHUNK));
+                    }
+                    var totalChunks = allChunks.length;
+                    var uploadId = Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+                    ACTIVE_UPLOAD_ID = uploadId;
+                    var metaPayload = {
+                        filename: file.name,
+                        mime: file.type || 'application/octet-stream',
+                        size: file.size,
+                        encrypted: encOn,
+                        totalLen: encodedStr.length
+                    };
+
+                    var startIdx = 0;
+                    var totalBatches = Math.max(1, Math.ceil(totalChunks / BATCH_CHUNKS));
+                    var batchNo = 0;
+
+                    function sendNextBatch() {
+                        if (UPLOAD_ABORTED) return;
+                        var batch = allChunks.slice(startIdx, startIdx + BATCH_CHUNKS);
+                        var isLast = (startIdx + batch.length) >= totalChunks;
+                        batchNo++;
+                        var pct = 15 + Math.round(((startIdx + batch.length) / Math.max(1, totalChunks)) * 80);
+                        setUploadProgress(pct, totalBatches === 1 ? 'Uploading in 1 fast batch...' : ('Uploading batch ' + batchNo + ' / ' + totalBatches + '...'));
+
+                        var payload = {
+                            name: name,
+                            upload_id: uploadId,
+                            start_index: startIdx,
+                            chunks: batch,
+                            total_chunks: totalChunks,
+                            finish: isLast
+                        };
+                        if (startIdx === 0) payload.meta = metaPayload;
+
+                        apiCall('uploadBatch', payload, function (res) {
+                            if (UPLOAD_ABORTED) return;
+                            if (!res || !res.success) {
+                                finishUploadError((res && res.error) || 'Upload failed.');
+                                return;
+                            }
+                            if (isLast) {
+                                ACTIVE_UPLOAD_ID = '';
+                                document.getElementById('uploadStartBtn').disabled = false;
+                                document.getElementById('uploadCancelBtn').style.display = 'none';
+                                setUploadProgress(100, 'Upload complete!');
+                                setTimeout(function () { document.getElementById('uploadProgressWrap').style.display = 'none'; }, 1400);
+                                toast(REPLACE_UPLOAD_NAME ? 'File replaced in sheet.' : 'File uploaded to sheet.', 'success');
+                                fileInp.value = '';
+                                document.getElementById('uploadNameInput').value = '';
+                                document.getElementById('uploadEncKeyInput').value = '';
+                                cancelUploadReplace();
+                                SELECTED_UPLOAD_NAME = '';
+                                loadUploadsList();
+                                return;
+                            }
+                            startIdx += batch.length;
+                            sendNextBatch();
+                        });
+                    }
+                    sendNextBatch();
+                }, 30);
+            };
+            reader.onerror = function () { finishUploadError('Failed to read local file.'); };
+            reader.readAsArrayBuffer(file);
+        }
+        function finishUploadError(msg) {
+            if (ACTIVE_UPLOAD_ID) {
+                var uid = ACTIVE_UPLOAD_ID;
+                ACTIVE_UPLOAD_ID = '';
+                apiCall('uploadCancel', { upload_id: uid }, function () {});
+            }
+            document.getElementById('uploadStartBtn').disabled = false;
+            document.getElementById('uploadCancelBtn').style.display = 'none';
+            document.getElementById('uploadProgressWrap').style.display = 'none';
+            toast(msg, 'error');
         }
 
         // --- Saved Sheets Rendering (Shows Sheet Name, NOT ***) ---
@@ -1789,11 +2953,12 @@ token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</sp
             var match = v.match(/\/d\/([a-zA-Z0-9-_]+)/);
             if (match && match[1]) v = match[1];
             SID = v;
+            AUTH_TOKEN = '';
+            ADMIN_ID = '';
             localStorage.setItem('sid', SID);
             SheetDB.save({ id: SID, name: customName, lastUsed: Date.now() });
             document.getElementById('settingsSidNameInput').value = '';
             showPage('app');
-            toast('Sheet connected.', 'success');
         }
 
         // --- Toast & Confirm ---
@@ -2081,10 +3246,15 @@ token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</sp
                 var dateBound = isMac ? u.macs_date : u.hwid_date;
                 var chk = SELECTED_KEYS[u.key] ? ' checked' : '';
 
+                var subsArr = Array.isArray(u.subs) ? u.subs : [];
+                var subsHtml = subsArr.length
+                    ? ' ' + subsArr.map(function (s) { return '<span class="tag tag-blue" style="padding:1px 6px;font-size:10px;margin-left:4px;cursor:pointer;" onclick="event.stopPropagation();openSubsModal(\'' + js(u.key) + '\')">' + esc(s) + '</span>'; }).join('')
+                    : '';
+
                 return '<tr oncontextmenu="showContextMenu(event,\'' + js(u.key) + '\',' + isBanned + ',' + isFrozen + ')">' +
                     '<td><input type="checkbox" class="row-chk" value="' + esc(u.key) + '"' + chk + ' onchange="onRowCheckChange(this)"></td>' +
                     '<td><span style="display:inline-flex;align-items:center;gap:6px;"><code style="color:' + (isBanned || isExp ? 'var(--red)' : (isFrozen ? '#67e8f9' : 'var(--green)')) + ';font-weight:600;line-height:1;">' + esc(u.key) + '</code><button class="plain" title="Copy" onclick="copyTextDirect(\'' + js(u.key) + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></span></td>' +
-                    '<td style="cursor:pointer;" title="Click to view or edit note" onclick="showDetailModal(\'Edit License Note\',\'' + js(u.key) + '\',\'' + js(u.note || '') + '\',true)">' + (u.note ? esc(u.note) : '<span style="color:#444">&mdash;</span>') + '</td>' +
+                    '<td style="cursor:pointer;" title="Click to view or edit note" onclick="showDetailModal(\'Edit License Note\',\'' + js(u.key) + '\',\'' + js(u.note || '') + '\',true)">' + (u.note ? esc(u.note) : '<span style="color:#444">&mdash;</span>') + subsHtml + '</td>' +
                     '<td><select class="table-select" onchange="changeBindType(\'' + js(u.key) + '\',this.value)"><option value="hwid"' + (!isNone && !isMac ? ' selected' : '') + '>HWID</option><option value="mac"' + (isMac ? ' selected' : '') + '>MAC</option><option value="none"' + (isNone ? ' selected' : '') + '>GLOBAL</option></select></td>' +
                     '<td class="mono" style="font-size:11px;color:#999;' + (bound && !isNone ? 'cursor:pointer;' : '') + '"' + (bound && !isNone ? ' title="Click to view full Hardware / MAC" onclick="showDetailModal(\'' + (isMac ? 'Bound MAC' : 'Bound HWID') + '\',\'' + js(u.key) + '\',\'' + js(activeSig) + '\',false)"' : '') + '>' + sigText + '</td>' +
                     '<td style="color:#888">' + (bound && dateBound && !isNone ? esc(dateBound) : '&mdash;') + '</td>' +
@@ -2095,6 +3265,7 @@ token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</sp
                     (isFrozen ? '<button style="color:#67e8f9" onclick="doUnfreeze(\'' + js(u.key) + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>Unfreeze Key</button>' : '<button style="color:#67e8f9" onclick="doFreeze(\'' + js(u.key) + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>Freeze Key</button>') +
                     (isBanned ? '<button style="color:var(--green)" onclick="doUnban(\'' + js(u.key) + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>Unban Key</button>' : '<button style="color:var(--red)" onclick="doBan(\'' + js(u.key) + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>Ban Key</button>') +
                     '<button onclick="showDetailModal(\'Edit License Note\',\'' + js(u.key) + '\',\'' + js(u.note || '') + '\',true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit Note</button>' +
+                    '<button onclick="openSubsModal(\'' + js(u.key) + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Edit Subs</button>' +
                     '<button onclick="openExpiryModal(\'' + js(u.key) + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Edit Expiry</button>' +
                     '<button onclick="doReset(\'' + js(u.key) + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Reset Bind</button>' +
                     '<button class="delete-btn" onclick="doDelete(\'' + js(u.key) + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete Key</button>' +
@@ -2230,13 +3401,16 @@ token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</sp
             btn.disabled = true;
             document.getElementById('createErr').textContent = '';
 
+            var pickedSubs = [];
+            document.querySelectorAll('.cu-sub-chk:checked').forEach(function (c) { pickedSubs.push(c.value); });
+
             function doRequest(otp) {
                 var action = isBulk ? 'createBulkUsers' : 'createUser';
                 var bulkPrefix = pref;
                 if (u && (!pref || u.indexOf(pref) !== 0) && count > 1 && u.length <= 10) bulkPrefix = u;
                 var params = isBulk
-                    ? { keys: CREATE_MODE === 'list' ? keysList : '', count: count, prefix: bulkPrefix, password: p, bind_type: b, expiry: expiry, duration_sec: durSec, otp: otp || '' }
-                    : { username: u || (pref + generateRandomHex(6)), password: p, bind_type: b, expiry: expiry, duration_sec: durSec, otp: otp || '' };
+                    ? { keys: CREATE_MODE === 'list' ? keysList : '', count: count, prefix: bulkPrefix, password: p, bind_type: b, expiry: expiry, duration_sec: durSec, subs: pickedSubs, otp: otp || '' }
+                    : { username: u || (pref + generateRandomHex(6)), password: p, bind_type: b, expiry: expiry, duration_sec: durSec, subs: pickedSubs, otp: otp || '' };
 
                 apiCall(action, params, function (r) {
                     btn.disabled = false;
@@ -2914,13 +4088,146 @@ token = <span class="c-fun">input</span>(<span class="c-str">"License Key: "</sp
 #include <string>
 #include <vector>
 #include <sstream>
+#include <fstream>
 #include <algorithm>
+#include <ctime>
+#include <cstdint>
 #include <iphlpapi.h>
 #pragma comment(lib, "winhttp.lib")
 #pragma comment(lib, "advapi32.lib")
 #pragma comment(lib, "iphlpapi.lib")
 
 namespace gk_auth {
+
+static constexpr const char* API_SIG_SECRET = "AL0NE_AUTH_V4_SIG_9f3c7e1a8b2d4065c8e1a9f4b7d2038e";
+inline std::string lastError = "";
+inline std::string lastExpiry = "Lifetime";
+
+// --- Minimal SHA-256 + Base64 + ENC1: Decrypt/Encrypt ---
+namespace crypto {
+  inline uint32_t rrot(uint32_t x, uint32_t n) { return (x >> n) | (x << (32 - n)); }
+
+  inline std::vector<uint8_t> sha256(const uint8_t* data, size_t len) {
+    static const uint32_t K[64] = {
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    };
+    uint32_t H[8] = {0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19};
+    size_t padLen = ((len + 9 + 63) / 64) * 64;
+    std::vector<uint8_t> msg(padLen, 0);
+    if (len) memcpy(msg.data(), data, len);
+    msg[len] = 0x80;
+    uint64_t bitLen = static_cast<uint64_t>(len) * 8;
+    for (int i = 0; i < 8; ++i) msg[padLen - 1 - i] = static_cast<uint8_t>((bitLen >> (i * 8)) & 0xff);
+    uint32_t w[64];
+    for (size_t i = 0; i < padLen; i += 64) {
+      for (int j = 0; j < 16; ++j)
+        w[j] = (uint32_t(msg[i+j*4]) << 24) | (uint32_t(msg[i+j*4+1]) << 16) | (uint32_t(msg[i+j*4+2]) << 8) | uint32_t(msg[i+j*4+3]);
+      for (int j = 16; j < 64; ++j) {
+        uint32_t s0 = rrot(w[j-15],7) ^ rrot(w[j-15],18) ^ (w[j-15] >> 3);
+        uint32_t s1 = rrot(w[j-2],17) ^ rrot(w[j-2],19) ^ (w[j-2] >> 10);
+        w[j] = w[j-16] + s0 + w[j-7] + s1;
+      }
+      uint32_t a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+      for (int j = 0; j < 64; ++j) {
+        uint32_t S1 = rrot(e,6) ^ rrot(e,11) ^ rrot(e,25);
+        uint32_t ch = (e & f) ^ ((~e) & g);
+        uint32_t t1 = h + S1 + ch + K[j] + w[j];
+        uint32_t S0 = rrot(a,2) ^ rrot(a,13) ^ rrot(a,22);
+        uint32_t maj = (a & b) ^ (a & c) ^ (b & c);
+        uint32_t t2 = S0 + maj;
+        h=g; g=f; f=e; e=d+t1; d=c; c=b; b=a; a=t1+t2;
+      }
+      H[0]+=a; H[1]+=b; H[2]+=c; H[3]+=d; H[4]+=e; H[5]+=f; H[6]+=g; H[7]+=h;
+    }
+    std::vector<uint8_t> out(32);
+    for (int i = 0; i < 8; ++i) {
+      out[i*4]   = (H[i] >> 24) & 0xff;
+      out[i*4+1] = (H[i] >> 16) & 0xff;
+      out[i*4+2] = (H[i] >> 8) & 0xff;
+      out[i*4+3] = H[i] & 0xff;
+    }
+    return out;
+  }
+
+  inline std::string toHex(const std::vector<uint8_t>& b) {
+    static const char* hx = "0123456789abcdef";
+    std::string s; s.reserve(b.size() * 2);
+    for (uint8_t c : b) { s.push_back(hx[(c >> 4) & 0xf]); s.push_back(hx[c & 0xf]); }
+    return s;
+  }
+
+  inline std::string sha256Hex(const std::string& s) {
+    return toHex(sha256(reinterpret_cast<const uint8_t*>(s.data()), s.size()));
+  }
+
+  inline std::vector<uint8_t> b64Decode(const std::string& in) {
+    static const int8_t T[256] = {
+      -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
+      -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,62,-1,-1,-1,63,52,53,54,55,56,57,58,59,60,61,-1,-1,-1,-1,-1,-1,
+      -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,-1,-1,-1,-1,-1,
+      -1,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,-1,-1,-1,-1,-1,
+      -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
+      -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
+      -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
+      -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+    };
+    std::vector<uint8_t> out;
+    int val = 0, valb = -8;
+    for (unsigned char c : in) {
+      if (T[c] == -1) { if (c == '=') break; continue; }
+      val = (val << 6) + T[c];
+      valb += 6;
+      if (valb >= 0) { out.push_back(uint8_t((val >> valb) & 0xff)); valb -= 8; }
+    }
+    return out;
+  }
+
+  inline std::vector<uint8_t> decryptEnc1Bytes(const std::string& enc, const std::string& passphrase) {
+    if (enc.rfind("ENC1:", 0) != 0) return {};
+    auto raw = b64Decode(enc.substr(5));
+    if (raw.size() < 16) return {};
+    std::vector<uint8_t> kbuf(passphrase.begin(), passphrase.end());
+    kbuf.insert(kbuf.end(), raw.begin(), raw.begin() + 16);
+    auto key = sha256(kbuf.data(), kbuf.size());
+    size_t cipherLen = raw.size() - 16;
+    std::vector<uint8_t> out(cipherLen);
+    std::vector<uint8_t> inp = key;
+    inp.resize(key.size() + 4);
+    std::vector<uint8_t> ks;
+    size_t lastBlk = (size_t)-1;
+    for (size_t i = 0; i < cipherLen; ++i) {
+      size_t blk = i / 32;
+      if (blk != lastBlk) {
+        lastBlk = blk;
+        inp[key.size()]   = uint8_t((blk >> 24) & 0xff);
+        inp[key.size()+1] = uint8_t((blk >> 16) & 0xff);
+        inp[key.size()+2] = uint8_t((blk >> 8) & 0xff);
+        inp[key.size()+3] = uint8_t(blk & 0xff);
+        ks = sha256(inp.data(), inp.size());
+      }
+      out[i] = raw[16 + i] ^ ks[i % 32];
+    }
+    return out;
+  }
+
+  inline std::string decryptEnc1Str(const std::string& enc, const std::string& passphrase) {
+    auto b = decryptEnc1Bytes(enc, passphrase);
+    return std::string(b.begin(), b.end());
+  }
+
+  inline std::string makeNonce() {
+    uint64_t t = (uint64_t)GetTickCount64() ^ ((uint64_t)GetCurrentProcessId() << 32) ^ (uint64_t)time(nullptr);
+    std::string s = std::to_string(t) + ":" + std::to_string(rand());
+    return sha256Hex(s).substr(0, 16);
+  }
+}
 
 static std::string httpPost(std::string url, const std::string& body) {
   std::string result;
@@ -2930,7 +4237,7 @@ static std::string httpPost(std::string url, const std::string& body) {
   WinHttpCrackUrl(wurl.c_str(), 0, 0, &uc);
   std::wstring host(uc.lpszHostName, uc.dwHostNameLength);
   std::wstring path(uc.lpszUrlPath, uc.dwUrlPathLength);
-  HINTERNET ses = WinHttpOpen(L"AloneEngine/3.4", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, nullptr, nullptr, 0);
+  HINTERNET ses = WinHttpOpen(L"AloneEngine/4.0", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, nullptr, nullptr, 0);
   if (!ses) return "";
   HINTERNET con = WinHttpConnect(ses, host.c_str(), INTERNET_DEFAULT_HTTPS_PORT, 0);
   if (!con) { WinHttpCloseHandle(ses); return ""; }
@@ -2938,29 +4245,8 @@ static std::string httpPost(std::string url, const std::string& body) {
   if (!req) { WinHttpCloseHandle(con); WinHttpCloseHandle(ses); return ""; }
   DWORD redirectOption = WINHTTP_OPTION_REDIRECT_POLICY_ALWAYS;
   WinHttpSetOption(req, WINHTTP_OPTION_REDIRECT_POLICY, &redirectOption, sizeof(redirectOption));
-  std::wstring hdrs = L"Content-Type: application/json\r\n";
+  std::wstring hdrs = L"Content-Type: text/plain;charset=utf-8\r\n";
   if (WinHttpSendRequest(req, hdrs.c_str(), (DWORD)hdrs.length(), (LPVOID)body.c_str(), (DWORD)body.length(), (DWORD)body.length(), 0) && WinHttpReceiveResponse(req, nullptr)) {
-    DWORD avail = 0;
-    while (WinHttpQueryDataAvailable(req, &avail) && avail > 0) {
-      std::vector<char> buf(avail + 1); DWORD read = 0;
-      if (WinHttpReadData(req, buf.data(), avail, &read) && read > 0) result.append(buf.data(), read);
-    }
-  }
-  WinHttpCloseHandle(req); WinHttpCloseHandle(con); WinHttpCloseHandle(ses);
-  return result;
-}
-
-static std::string httpGet(const std::wstring& host, const std::wstring& path) {
-  std::string result;
-  HINTERNET ses = WinHttpOpen(L"AloneEngine/3.4", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, nullptr, nullptr, 0);
-  if (!ses) return "";
-  HINTERNET con = WinHttpConnect(ses, host.c_str(), INTERNET_DEFAULT_HTTPS_PORT, 0);
-  if (!con) { WinHttpCloseHandle(ses); return ""; }
-  HINTERNET req = WinHttpOpenRequest(con, L"GET", path.c_str(), nullptr, nullptr, nullptr, WINHTTP_FLAG_SECURE | WINHTTP_FLAG_REFRESH);
-  if (!req) { WinHttpCloseHandle(con); WinHttpCloseHandle(ses); return ""; }
-  DWORD redirectOption = WINHTTP_OPTION_REDIRECT_POLICY_ALWAYS;
-  WinHttpSetOption(req, WINHTTP_OPTION_REDIRECT_POLICY, &redirectOption, sizeof(redirectOption));
-  if (WinHttpSendRequest(req, WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0) && WinHttpReceiveResponse(req, nullptr)) {
     DWORD avail = 0;
     while (WinHttpQueryDataAvailable(req, &avail) && avail > 0) {
       std::vector<char> buf(avail + 1); DWORD read = 0;
@@ -2976,15 +4262,63 @@ static std::string jsonStr(const std::string& json, const std::string& key) {
   auto p = json.find(q);
   if (p == std::string::npos) return "";
   auto s = p + q.length();
-  auto e = json.find("\"", s);
-  return (e == std::string::npos) ? "" : json.substr(s, e - s);
+  std::string out;
+  for (size_t i = s; i < json.size(); ++i) {
+    if (json[i] == '\\' && i + 1 < json.size()) {
+      char nx = json[i + 1];
+      if (nx == '"' || nx == '\\' || nx == '/') { out.push_back(nx); ++i; }
+      else if (nx == 'n') { out.push_back('\n'); ++i; }
+      else if (nx == 'r') { out.push_back('\r'); ++i; }
+      else if (nx == 't') { out.push_back('\t'); ++i; }
+      else out.push_back(json[i]);
+    } else if (json[i] == '"') {
+      break;
+    } else {
+      out.push_back(json[i]);
+    }
+  }
+  return out;
+}
+
+static int jsonInt(const std::string& json, const std::string& key) {
+  auto q = "\"" + key + "\":";
+  auto p = json.find(q);
+  if (p == std::string::npos) return 0;
+  return atoi(json.c_str() + p + q.length());
+}
+
+static std::string jsonEscape(const std::string& s) {
+  std::string out;
+  for (char c : s) {
+    if (c == '\\') out += "\\\\";
+    else if (c == '"') out += "\\\"";
+    else if (c == '\n') out += "\\n";
+    else if (c == '\r') out += "\\r";
+    else out.push_back(c);
+  }
+  return out;
+}
+
+static std::string signedPost(const std::string& action, const std::string& sheet_id, const std::string& extraJsonFields = "") {
+  std::string ts = std::to_string((long long)time(nullptr));
+  std::string nonce = crypto::makeNonce();
+  std::string sig = crypto::sha256Hex(std::string(API_SIG_SECRET) + "|" + action + "|" + sheet_id + "|" + ts + "|" + nonce);
+  std::string tkey = crypto::sha256Hex(std::string(API_SIG_SECRET) + "|RESP|" + sheet_id + "|" + nonce);
+  std::string body = "{\"sheet_id\":\"" + jsonEscape(sheet_id) + "\",\"action\":\"" + action + "\",\"ts\":\"" + ts + "\",\"nonce\":\"" + nonce + "\",\"sig\":\"" + sig + "\"";
+  if (!extraJsonFields.empty()) body += "," + extraJsonFields;
+  body += "}";
+  std::string resp = httpPost("${API}", body);
+  std::string enc = jsonStr(resp, "enc");
+  if (!enc.empty()) {
+    std::string dec = crypto::decryptEnc1Str(enc, tkey);
+    if (!dec.empty()) return dec;
+  }
+  return resp;
 }
 
 static std::string checkUpdate(const std::string& sheet_id) {
-  std::wstring host = L"docs.google.com";
-  std::wstring path = L"/spreadsheets/d/" + std::wstring(sheet_id.begin(), sheet_id.end()) + L"/export?format=csv";
-  std::string sheetCsvData = httpGet(host, path);
-  return sheetCsvData.empty() ? "" : jsonStr(sheetCsvData, "version");
+  std::string resp = signedPost("getVersion", sheet_id);
+  return jsonStr(resp, "version");
 }
 
 static std::string getHWID() {
@@ -3030,20 +4364,62 @@ static std::string getMac() {
   return joined;
 }
 
-inline std::string fetchLzLink(const std::string& sheet_id) {
-  std::string body = R"({"sheet_id":")" + sheet_id + R"(","action":"getLz"})";
-  std::string resp = httpPost("${API}", body);
-  return jsonStr(resp, "lz");
+// Fetch custom named link (encrypted in transit & at rest)
+inline std::string getLinks(const std::string& sheet_id, const std::string& name) {
+  std::string resp = signedPost("getLinks", sheet_id, "\"name\":\"" + jsonEscape(name) + "\"");
+  if (resp.find("\"success\":true") == std::string::npos) {
+    lastError = jsonStr(resp, "error");
+    return "";
+  }
+  lastError = "";
+  return jsonStr(resp, "url");
 }
 
-inline std::string lastError = "";
-inline std::string lastExpiry = "Lifetime";
+// Fetch uploaded file bytes (automatically decrypts if decrypt_key is provided / needed)
+inline std::vector<uint8_t> getUpload(const std::string& sheet_id, const std::string& name, const std::string& decrypt_key = "") {
+  std::string meta = signedPost("getUploadMeta", sheet_id, "\"name\":\"" + jsonEscape(name) + "\"");
+  if (meta.find("\"success\":true") == std::string::npos) {
+    lastError = jsonStr(meta, "error");
+    if (lastError.empty()) lastError = "Upload not found";
+    return {};
+  }
+  bool encrypted = (meta.find("\"encrypted\":true") != std::string::npos);
+  int chunkCount = jsonInt(meta, "chunkCount");
+  if (encrypted && decrypt_key.empty()) {
+    lastError = "Decrypt key required for this upload";
+    return {};
+  }
+  std::string fullData;
+  for (int i = 0; i < chunkCount; ++i) {
+    std::string ck = signedPost("getUploadChunk", sheet_id, "\"name\":\"" + jsonEscape(name) + "\",\"chunk_index\":" + std::to_string(i));
+    if (ck.find("\"success\":true") == std::string::npos) {
+      lastError = "Failed downloading chunk " + std::to_string(i);
+      return {};
+    }
+    fullData += jsonStr(ck, "data");
+  }
+  lastError = "";
+  if (encrypted) {
+    auto dec = crypto::decryptEnc1Bytes(fullData, decrypt_key);
+    if (dec.empty() && !fullData.empty()) lastError = "Decryption failed (wrong key?)";
+    return dec;
+  }
+  return crypto::b64Decode(fullData);
+}
 
-inline bool login(const std::string& sheet_id) {
-  std::string myHwid = getHWID();
-  std::string allMacsString = getMac();
-  std::string body = R"({"sheet_id":")" + sheet_id + R"(","action":"hwidLogin","hwid":")" + myHwid + R"(","macs":")" + allMacsString + R"("})";
-  std::string resp = httpPost("${API}", body);
+inline bool downloadUpload(const std::string& sheet_id, const std::string& name, const std::string& out_path, const std::string& decrypt_key = "") {
+  auto bytes = getUpload(sheet_id, name, decrypt_key);
+  if (bytes.empty() && !lastError.empty()) return false;
+  std::ofstream f(out_path, std::ios::binary);
+  if (!f.is_open()) { lastError = "Failed to open output file"; return false; }
+  f.write(reinterpret_cast<const char*>(bytes.data()), bytes.size());
+  return true;
+}
+
+inline bool login(const std::string& sheet_id, const std::string& sub = "") {
+  std::string extra = "\"hwid\":\"" + jsonEscape(getHWID()) + "\",\"macs\":\"" + jsonEscape(getMac()) + "\"";
+  if (!sub.empty()) extra += ",\"sub\":\"" + jsonEscape(sub) + "\"";
+  std::string resp = signedPost("hwidLogin", sheet_id, extra);
   if (resp.find("\"success\":true") != std::string::npos) {
     std::string exp = jsonStr(resp, "expiry");
     lastExpiry = exp.empty() ? "Lifetime" : exp;
@@ -3055,11 +4431,10 @@ inline bool login(const std::string& sheet_id) {
   return false;
 }
 
-inline bool registerKey(const std::string& sheet_id, const std::string& license_key) {
-  std::string myHwid = getHWID();
-  std::string allMacsString = getMac();
-  std::string body = R"({"sheet_id":")" + sheet_id + R"(","action":"licenseLogin","license_key":")" + license_key + R"(","hwid":")" + myHwid + R"(","macs":")" + allMacsString + R"("})";
-  std::string resp = httpPost("${API}", body);
+inline bool registerKey(const std::string& sheet_id, const std::string& license_key, const std::string& sub = "") {
+  std::string extra = "\"license_key\":\"" + jsonEscape(license_key) + "\",\"hwid\":\"" + jsonEscape(getHWID()) + "\",\"macs\":\"" + jsonEscape(getMac()) + "\"";
+  if (!sub.empty()) extra += ",\"sub\":\"" + jsonEscape(sub) + "\"";
+  std::string resp = signedPost("licenseLogin", sheet_id, extra);
   if (resp.find("\"success\":true") != std::string::npos) {
     std::string exp = jsonStr(resp, "expiry");
     lastExpiry = exp.empty() ? "Lifetime" : exp;
@@ -3070,9 +4445,10 @@ inline bool registerKey(const std::string& sheet_id, const std::string& license_
   if (lastError.empty()) lastError = "Invalid or expired license";
   return false;
 }
+
 inline std::string getOnlineDate() {
   std::string dateOut = "";
-  HINTERNET ses = WinHttpOpen(L"AloneEngine/3.5", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, nullptr, nullptr, 0);
+  HINTERNET ses = WinHttpOpen(L"AloneEngine/4.0", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, nullptr, nullptr, 0);
   if (!ses) return "";
   HINTERNET con = WinHttpConnect(ses, L"www.google.com", INTERNET_DEFAULT_HTTPS_PORT, 0);
   if (con) {
@@ -3096,28 +4472,19 @@ inline std::string getOnlineDate() {
   return dateOut;
 }
 
-inline bool checkExpiry(const std::string& sheet_id, const std::string& license_key = "") {
-  std::string body = R"({"sheet_id":")" + sheet_id + R"(","action":"getExpiry","license_key":")" + license_key + R"(","hwid":")" + getHWID() + R"(","macs":")" + getMac() + R"("})";
-  std::string resp = httpPost("${API}", body);
+inline bool checkExpiry(const std::string& sheet_id, const std::string& license_key = "", const std::string& sub = "") {
+  std::string extra = "\"license_key\":\"" + jsonEscape(license_key) + "\",\"hwid\":\"" + jsonEscape(getHWID()) + "\",\"macs\":\"" + jsonEscape(getMac()) + "\"";
+  if (!sub.empty()) extra += ",\"sub\":\"" + jsonEscape(sub) + "\"";
+  std::string resp = signedPost("getExpiry", sheet_id, extra);
   if (resp.find("\"success\":true") == std::string::npos) {
     lastError = jsonStr(resp, "error");
     if (lastError.empty()) lastError = "Failed to fetch expiry";
     return false;
   }
-  if (resp.find("\"banned\":true") != std::string::npos) {
-    lastError = "You are banned!";
-    return false;
-  }
-  if (resp.find("\"frozen\":true") != std::string::npos) {
-    lastError = "License is frozen!";
-    return false;
-  }
+  if (resp.find("\"banned\":true") != std::string::npos) { lastError = "You are banned!"; return false; }
+  if (resp.find("\"frozen\":true") != std::string::npos) { lastError = "License is frozen!"; return false; }
   std::string exp = jsonStr(resp, "expiry");
-  if (exp.empty() || exp == "Lifetime") {
-    lastExpiry = "Lifetime";
-    lastError = "";
-    return true;
-  }
+  if (exp.empty() || exp == "Lifetime") { lastExpiry = "Lifetime"; lastError = ""; return true; }
   lastExpiry = exp;
   std::string expCmp = (exp.length() == 10) ? (exp + " 23:59:59") : exp;
   std::string curDate = getOnlineDate();
@@ -3136,6 +4503,7 @@ inline bool checkExpiry(const std::string& sheet_id, const std::string& license_
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
+using System.Security.Cryptography;
 using System.Security.Principal;
 using System.Net.NetworkInformation;
 using System.Collections.Generic;
@@ -3144,21 +4512,73 @@ using System.Linq;
 namespace GkAuth {
     public static class Auth {
         private const string ApiUrl = "${API}";
+        private const string ApiSigSecret = "AL0NE_AUTH_V4_SIG_9f3c7e1a8b2d4065c8e1a9f4b7d2038e";
         public const string AppVersion = "1.0";
+        public static string LastError { get; private set; } = "";
+        public static string LastExpiry { get; private set; } = "Lifetime";
+
+        private static byte[] Sha256Bytes(byte[] data) {
+            using var sha = SHA256.Create();
+            return sha.ComputeHash(data);
+        }
+
+        private static string ToHex(byte[] bytes) => BitConverter.ToString(bytes).Replace("-", "").ToLowerInvariant();
+        private static string Sha256Hex(string s) => ToHex(Sha256Bytes(Encoding.UTF8.GetBytes(s)));
+
+        private static byte[] DecryptEnc1Bytes(string enc, string passphrase) {
+            if (string.IsNullOrEmpty(enc) || !enc.StartsWith("ENC1:")) return Array.Empty<byte>();
+            var raw = Convert.FromBase64String(enc.Substring(5));
+            if (raw.Length < 16) return Array.Empty<byte>();
+            var kbuf = Encoding.UTF8.GetBytes(passphrase).Concat(raw.Take(16)).ToArray();
+            var key = Sha256Bytes(kbuf);
+            var outBytes = new byte[raw.Length - 16];
+            var inp = new byte[key.Length + 4];
+            Buffer.BlockCopy(key, 0, inp, 0, key.Length);
+            byte[] ks = null;
+            int lastBlk = -1;
+            for (int i = 0; i < outBytes.Length; i++) {
+                int blk = i / 32;
+                if (blk != lastBlk) {
+                    lastBlk = blk;
+                    inp[key.Length] = (byte)((blk >> 24) & 0xff);
+                    inp[key.Length + 1] = (byte)((blk >> 16) & 0xff);
+                    inp[key.Length + 2] = (byte)((blk >> 8) & 0xff);
+                    inp[key.Length + 3] = (byte)(blk & 0xff);
+                    ks = Sha256Bytes(inp);
+                }
+                outBytes[i] = (byte)(raw[16 + i] ^ ks[i % 32]);
+            }
+            return outBytes;
+        }
+
+        private static JsonElement SignedPost(string action, string sheetId, Dictionary<string, object> extra = null) {
+            string ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+            string nonce = Guid.NewGuid().ToString("N").Substring(0, 16);
+            string sig = Sha256Hex($"{ApiSigSecret}|{action}|{sheetId}|{ts}|{nonce}");
+            string tkey = Sha256Hex($"{ApiSigSecret}|RESP|{sheetId}|{nonce}");
+            var payload = new Dictionary<string, object> {
+                ["sheet_id"] = sheetId,
+                ["action"] = action,
+                ["ts"] = ts,
+                ["nonce"] = nonce,
+                ["sig"] = sig
+            };
+            if (extra != null) foreach (var kv in extra) payload[kv.Key] = kv.Value;
+            using var client = new HttpClient();
+            var res = client.PostAsync(ApiUrl, new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "text/plain")).Result;
+            var txt = res.Content.ReadAsStringAsync().Result;
+            var root = JsonDocument.Parse(txt).RootElement;
+            if (root.TryGetProperty("enc", out var encEl) && !string.IsNullOrEmpty(encEl.GetString())) {
+                var dec = Encoding.UTF8.GetString(DecryptEnc1Bytes(encEl.GetString(), tkey));
+                return JsonDocument.Parse(dec).RootElement;
+            }
+            return root;
+        }
 
         public static string CheckUpdate(string sheetId) {
             try {
-                using var client = new HttpClient();
-                var csvUrl = $"https://docs.google.com/spreadsheets/d/{sheetId}/export?format=csv";
-                var csv = client.GetStringAsync(csvUrl).Result;
-                if (!string.IsNullOrEmpty(csv)) {
-                    var idx = csv.IndexOf("\"version\":\"");
-                    if (idx != -1) {
-                        var start = idx + 11;
-                        var end = csv.IndexOf("\"", start);
-                        if (end != -1) return csv.Substring(start, end - start);
-                    }
-                }
+                var json = SignedPost("getVersion", sheetId);
+                if (json.TryGetProperty("version", out var v)) return v.GetString() ?? "";
             } catch {}
             return "";
         }
@@ -3181,15 +4601,51 @@ namespace GkAuth {
 
         public static string GetMac() => string.Join(",", GetMacList());
 
-        public static string LastError { get; private set; } = "";
-        public static string LastExpiry { get; private set; } = "Lifetime";
-
-        public static bool Login(string sheetId) {
+        public static string GetLinks(string sheetId, string name) {
             try {
-                var body = JsonSerializer.Serialize(new { sheet_id = sheetId, action = "hwidLogin", hwid = GetHwid(), macs = GetMac() });
-                using var client = new HttpClient();
-                var response = client.PostAsync(ApiUrl, new StringContent(body, Encoding.UTF8, "application/json")).Result;
-                var json = JsonDocument.Parse(response.Content.ReadAsStringAsync().Result).RootElement;
+                var json = SignedPost("getLinks", sheetId, new Dictionary<string, object> { ["name"] = name });
+                if (json.TryGetProperty("success", out var s) && s.GetBoolean() && json.TryGetProperty("url", out var u)) {
+                    LastError = "";
+                    return u.GetString() ?? "";
+                }
+                LastError = json.TryGetProperty("error", out var er) ? er.GetString() : "Link not found";
+            } catch (Exception e) { LastError = e.Message; }
+            return "";
+        }
+
+        public static byte[] GetUpload(string sheetId, string name, string decryptKey = "") {
+            try {
+                var meta = SignedPost("getUploadMeta", sheetId, new Dictionary<string, object> { ["name"] = name });
+                if (!meta.TryGetProperty("success", out var s) || !s.GetBoolean()) {
+                    LastError = meta.TryGetProperty("error", out var er) ? er.GetString() : "Upload not found";
+                    return Array.Empty<byte>();
+                }
+                bool encrypted = meta.TryGetProperty("encrypted", out var eFlag) && eFlag.GetBoolean();
+                int chunkCount = meta.TryGetProperty("chunkCount", out var cc) ? cc.GetInt32() : 0;
+                if (encrypted && string.IsNullOrEmpty(decryptKey)) {
+                    LastError = "Decrypt key required for this upload";
+                    return Array.Empty<byte>();
+                }
+                var sb = new StringBuilder();
+                for (int i = 0; i < chunkCount; i++) {
+                    var ck = SignedPost("getUploadChunk", sheetId, new Dictionary<string, object> { ["name"] = name, ["chunk_index"] = i });
+                    if (!ck.TryGetProperty("success", out var cs) || !cs.GetBoolean()) {
+                        LastError = $"Failed downloading chunk {i}";
+                        return Array.Empty<byte>();
+                    }
+                    sb.Append(ck.GetProperty("data").GetString() ?? "");
+                }
+                LastError = "";
+                var full = sb.ToString();
+                return encrypted ? DecryptEnc1Bytes(full, decryptKey) : Convert.FromBase64String(full);
+            } catch (Exception e) { LastError = e.Message; return Array.Empty<byte>(); }
+        }
+
+        public static bool Login(string sheetId, string sub = "") {
+            try {
+                var extra = new Dictionary<string, object> { ["hwid"] = GetHwid(), ["macs"] = GetMac() };
+                if (!string.IsNullOrEmpty(sub)) extra["sub"] = sub;
+                var json = SignedPost("hwidLogin", sheetId, extra);
                 if (json.TryGetProperty("success", out var s) && s.GetBoolean()) {
                     LastExpiry = json.TryGetProperty("expiry", out var ex) && !string.IsNullOrEmpty(ex.GetString()) ? ex.GetString() : "Lifetime";
                     LastError = "";
@@ -3200,12 +4656,11 @@ namespace GkAuth {
             return false;
         }
 
-        public static bool RegisterKey(string sheetId, string licenseKey) {
+        public static bool RegisterKey(string sheetId, string licenseKey, string sub = "") {
             try {
-                var body = JsonSerializer.Serialize(new { sheet_id = sheetId, action = "licenseLogin", license_key = licenseKey, hwid = GetHwid(), macs = GetMac() });
-                using var client = new HttpClient();
-                var response = client.PostAsync(ApiUrl, new StringContent(body, Encoding.UTF8, "application/json")).Result;
-                var json = JsonDocument.Parse(response.Content.ReadAsStringAsync().Result).RootElement;
+                var extra = new Dictionary<string, object> { ["license_key"] = licenseKey, ["hwid"] = GetHwid(), ["macs"] = GetMac() };
+                if (!string.IsNullOrEmpty(sub)) extra["sub"] = sub;
+                var json = SignedPost("licenseLogin", sheetId, extra);
                 if (json.TryGetProperty("success", out var s) && s.GetBoolean()) {
                     LastExpiry = json.TryGetProperty("expiry", out var ex) && !string.IsNullOrEmpty(ex.GetString()) ? ex.GetString() : "Lifetime";
                     LastError = "";
@@ -3215,6 +4670,7 @@ namespace GkAuth {
             } catch (Exception e) { LastError = e.Message; }
             return false;
         }
+
         public static string GetOnlineDate() {
             try {
                 using var client = new HttpClient();
@@ -3224,30 +4680,19 @@ namespace GkAuth {
             return "";
         }
 
-        public static bool CheckExpiry(string sheetId, string licenseKey = "") {
+        public static bool CheckExpiry(string sheetId, string licenseKey = "", string sub = "") {
             try {
-                var body = JsonSerializer.Serialize(new { sheet_id = sheetId, action = "getExpiry", license_key = licenseKey, hwid = GetHwid(), macs = GetMac() });
-                using var client = new HttpClient();
-                var response = client.PostAsync(ApiUrl, new StringContent(body, Encoding.UTF8, "application/json")).Result;
-                var json = JsonDocument.Parse(response.Content.ReadAsStringAsync().Result).RootElement;
+                var extra = new Dictionary<string, object> { ["license_key"] = licenseKey, ["hwid"] = GetHwid(), ["macs"] = GetMac() };
+                if (!string.IsNullOrEmpty(sub)) extra["sub"] = sub;
+                var json = SignedPost("getExpiry", sheetId, extra);
                 if (!json.TryGetProperty("success", out var s) || !s.GetBoolean()) {
                     LastError = json.TryGetProperty("error", out var er) ? er.GetString() : "Failed to fetch expiry";
                     return false;
                 }
-                if (json.TryGetProperty("banned", out var b) && b.GetBoolean()) {
-                    LastError = "You are banned!";
-                    return false;
-                }
-                if (json.TryGetProperty("frozen", out var fr) && fr.GetBoolean()) {
-                    LastError = "License is frozen!";
-                    return false;
-                }
+                if (json.TryGetProperty("banned", out var b) && b.GetBoolean()) { LastError = "You are banned!"; return false; }
+                if (json.TryGetProperty("frozen", out var fr) && fr.GetBoolean()) { LastError = "License is frozen!"; return false; }
                 string exp = json.TryGetProperty("expiry", out var ex) ? (ex.GetString() ?? "") : "";
-                if (string.IsNullOrEmpty(exp) || exp == "Lifetime") {
-                    LastExpiry = "Lifetime";
-                    LastError = "";
-                    return true;
-                }
+                if (string.IsNullOrEmpty(exp) || exp == "Lifetime") { LastExpiry = "Lifetime"; LastError = ""; return true; }
                 LastExpiry = exp;
                 string expCmp = exp.Length == 10 ? exp + " 23:59:59" : exp;
                 string curDate = GetOnlineDate();
@@ -3264,20 +4709,59 @@ namespace GkAuth {
     }
 }`;
 
-        var AUTH_PY_CONTENT = String.raw`import requests, subprocess, json
+        var AUTH_PY_CONTENT = String.raw`import requests, subprocess, json, hashlib, base64, time, uuid
 
 API_URL = "${API}"
+API_SIG_SECRET = "AL0NE_AUTH_V4_SIG_9f3c7e1a8b2d4065c8e1a9f4b7d2038e"
 APP_VERSION = "1.0"
+LAST_ERROR = ""
+LAST_EXPIRY = "Lifetime"
+
+def _sha256(data):
+    return hashlib.sha256(data).digest()
+
+def _sha256_hex(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+def _decrypt_enc1_bytes(enc_str, passphrase):
+    if not enc_str or not enc_str.startswith("ENC1:"):
+        return b""
+    raw = base64.b64decode(enc_str[5:])
+    if len(raw) < 16:
+        return b""
+    iv, cipher = raw[:16], raw[16:]
+    key = _sha256(passphrase.encode("utf-8") + iv)
+    out = bytearray(len(cipher))
+    ks = b""
+    last_blk = -1
+    for i, b in enumerate(cipher):
+        blk = i // 32
+        if blk != last_blk:
+            last_blk = blk
+            ks = _sha256(key + blk.to_bytes(4, "big"))
+        out[i] = b ^ ks[i % 32]
+    return bytes(out)
+
+def _signed_post(action, sheet_id, extra=None):
+    ts = str(int(time.time()))
+    nonce = uuid.uuid4().hex[:16]
+    sig = _sha256_hex(f"{API_SIG_SECRET}|{action}|{sheet_id}|{ts}|{nonce}")
+    tkey = _sha256_hex(f"{API_SIG_SECRET}|RESP|{sheet_id}|{nonce}")
+    payload = {"sheet_id": sheet_id, "action": action, "ts": ts, "nonce": nonce, "sig": sig}
+    if extra:
+        payload.update(extra)
+    res = requests.post(API_URL, data=json.dumps(payload), headers={"Content-Type": "text/plain;charset=utf-8"}, timeout=20).json()
+    if isinstance(res, dict) and res.get("enc"):
+        dec = _decrypt_enc1_bytes(res["enc"], tkey).decode("utf-8")
+        return json.loads(dec)
+    return res
 
 def check_update(sheet_id):
     try:
-        csv_url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv"
-        resp = requests.get(csv_url, timeout=10)
-        if resp.status_code == 200 and '"version":"' in resp.text:
-            s = resp.text.split('"version":"')[1]
-            return s.split('"')[0]
-    except: pass
-    return ""
+        res = _signed_post("getVersion", sheet_id)
+        return res.get("version", "") if res.get("success") else ""
+    except:
+        return ""
 
 def _get_hwid():
     try:
@@ -3302,14 +4786,50 @@ def _get_mac_list():
 def _get_mac():
     return ','.join(_get_mac_list())
 
-LAST_ERROR = ""
-LAST_EXPIRY = "Lifetime"
+def get_links(sheet_id, name):
+    global LAST_ERROR
+    try:
+        res = _signed_post("getLinks", sheet_id, {"name": name})
+        if res.get("success"):
+            LAST_ERROR = ""
+            return res.get("url", "")
+        LAST_ERROR = res.get("error", "Link not found")
+    except Exception as e:
+        LAST_ERROR = str(e)
+    return ""
 
-def login(sheet_id):
+def get_upload(sheet_id, name, decrypt_key=""):
+    global LAST_ERROR
+    try:
+        meta = _signed_post("getUploadMeta", sheet_id, {"name": name})
+        if not meta.get("success"):
+            LAST_ERROR = meta.get("error", "Upload not found")
+            return b""
+        encrypted = bool(meta.get("encrypted"))
+        chunk_count = int(meta.get("chunkCount", 0))
+        if encrypted and not decrypt_key:
+            LAST_ERROR = "Decrypt key required for this upload"
+            return b""
+        parts = []
+        for i in range(chunk_count):
+            ck = _signed_post("getUploadChunk", sheet_id, {"name": name, "chunk_index": i})
+            if not ck.get("success"):
+                LAST_ERROR = f"Failed downloading chunk {i}"
+                return b""
+            parts.append(ck.get("data", ""))
+        full = "".join(parts)
+        LAST_ERROR = ""
+        return _decrypt_enc1_bytes(full, decrypt_key) if encrypted else base64.b64decode(full)
+    except Exception as e:
+        LAST_ERROR = str(e)
+        return b""
+
+def login(sheet_id, sub=""):
     global LAST_ERROR, LAST_EXPIRY
     try:
-        body = json.dumps({"sheet_id": sheet_id, "action": "hwidLogin", "hwid": _get_hwid(), "macs": _get_mac()})
-        res = requests.post(API_URL, data=body, headers={"Content-Type": "application/json"}, timeout=12).json()
+        extra = {"hwid": _get_hwid(), "macs": _get_mac()}
+        if sub: extra["sub"] = sub
+        res = _signed_post("hwidLogin", sheet_id, extra)
         if res.get("success"):
             LAST_EXPIRY = res.get("expiry") or "Lifetime"
             LAST_ERROR = ""
@@ -3319,11 +4839,12 @@ def login(sheet_id):
         LAST_ERROR = str(e)
     return False
 
-def register_key(sheet_id, license_key):
+def register_key(sheet_id, license_key, sub=""):
     global LAST_ERROR, LAST_EXPIRY
     try:
-        body = json.dumps({"sheet_id": sheet_id, "action": "licenseLogin", "license_key": license_key, "hwid": _get_hwid(), "macs": _get_mac()})
-        res = requests.post(API_URL, data=body, headers={"Content-Type": "application/json"}, timeout=12).json()
+        extra = {"license_key": license_key, "hwid": _get_hwid(), "macs": _get_mac()}
+        if sub: extra["sub"] = sub
+        res = _signed_post("licenseLogin", sheet_id, extra)
         if res.get("success"):
             LAST_EXPIRY = res.get("expiry") or "Lifetime"
             LAST_ERROR = ""
@@ -3331,6 +4852,8 @@ def register_key(sheet_id, license_key):
         LAST_ERROR = res.get("error", "Invalid or expired license")
     except Exception as e:
         LAST_ERROR = str(e)
+    return False
+
 def get_online_date():
     try:
         from email.utils import parsedate_to_datetime
@@ -3340,11 +4863,12 @@ def get_online_date():
     except: pass
     return ""
 
-def check_expiry(sheet_id, license_key=""):
+def check_expiry(sheet_id, license_key="", sub=""):
     global LAST_ERROR, LAST_EXPIRY
     try:
-        body = json.dumps({"sheet_id": sheet_id, "action": "getExpiry", "license_key": license_key, "hwid": _get_hwid(), "macs": _get_mac()})
-        res = requests.post(API_URL, data=body, headers={"Content-Type": "application/json"}, timeout=12).json()
+        extra = {"license_key": license_key, "hwid": _get_hwid(), "macs": _get_mac()}
+        if sub: extra["sub"] = sub
+        res = _signed_post("getExpiry", sheet_id, extra)
         if not res.get("success"):
             LAST_ERROR = res.get("error", "Failed to fetch expiry")
             return False
